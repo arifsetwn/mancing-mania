@@ -1,10 +1,10 @@
 @font-face {
   font-family: title;
-  src: url(/title.woff2);
+  src: url(./title.woff2);
 }
 @font-face {
   font-family: body;
-  src: url(/body.woff2);
+  src: url(./body.woff2);
 }
 * {
   box-sizing: border-box;
@@ -18,7 +18,7 @@ body {
   color: white;
   background:
     linear-gradient(0deg, #00284c85, transparent 30%),
-    url(/lake.png) center/cover fixed #0874af;
+    url(./lake.png) center/cover fixed #0874af;
   font:
     clamp(15px, 1.35vw, 25px) body,
     sans-serif;
@@ -361,7 +361,7 @@ details {
 .snapshot {
   background:
     linear-gradient(#04355715, #042944b0),
-    url(/lake.png) center/cover;
+    url(./lake.png) center/cover;
   color: white;
   border-radius: 12px;
   padding: 2em 0.5em 0.65em;
@@ -376,7 +376,7 @@ body:not(.phone) {
   background: none;
 }
 html {
-  background: #0874af url(/lake.png) center/cover fixed;
+  background: #0874af url(./lake.png) center/cover fixed;
 }
 #weather {
   font: inherit;

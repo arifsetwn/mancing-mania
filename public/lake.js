@@ -25,7 +25,7 @@ export function scenery() {
   document.querySelector("canvas").before(canvas);
   const c = canvas.getContext("2d", { alpha: false });
   const img = new Image();
-  img.src = "/lake.png";
+  img.src = new URL("./lake.png", import.meta.url).href;
   const select = document.createElement("select");
   select.id = "weather";
   select.ariaLabel = "Suasana danau";
