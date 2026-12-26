@@ -29,7 +29,11 @@
         <b>STRIKE NUSANTARA</b>
       </section>
       <section id="pair" class="paper">
-        <h2>Sambungkan HP</h2>
+        <nav id="players">
+          <button>1 Pemain</button><button>2 Pemain</button>
+        </nav>
+        <h2 id="pairTitle">Sambungkan HP</h2>
+        <div id="lobby"></div>
         <div>Pindai QR dengan kamera HP</div>
         <img id="qr" alt="Kode QR kontroler" />
         <div class="divider">atau masukkan kode</div>
@@ -37,6 +41,19 @@
         <a id="url" target="_blank"></a>
       </section>
     </main>
+    <section id="duelBoard" hidden>
+      <b id="timer"></b>
+      <div id="lane0">
+        <b></b>
+        <h2></h2>
+        <span></span><progress max="100"></progress>
+      </div>
+      <div id="lane1">
+        <b></b>
+        <h2></h2>
+        <span></span><progress max="100"></progress>
+      </div>
+    </section>
     <footer>
       <svg width="24" height="28" viewBox="0 0 24 28">
         <path

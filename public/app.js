@@ -1,3 +1,5 @@
+import { Duel, sides } from "./duel.js";
+import { duelTV, instruction } from "./duelui.js";
 import { quality } from "./quality.js";
 import { createAudio } from "./audio.js";
 import { scenery } from "./lake.js";
@@ -18,6 +20,25 @@ const ui = Object.fromEntries(
 const phone = location.pathname === "/hp",
   main = document.querySelector("main");
 const game = new Game();
+const duel =
+  !phone && new URLSearchParams(location.search).get("duel") === "1"
+    ? new Duel()
+    : null;
+ui.players.children[0].onclick = () => location.assign("/");
+ui.players.children[1].onclick = () => location.assign("/?duel=1");
+ui.players.children[duel ? 1 : 0].classList.add("selected");
+if (duel) {
+  ui.pairTitle.textContent = "Duel Rawa Pening";
+  ui.end.textContent = "Kembali ke menu";
+}
+function syncDuel() {
+  const states = [duel.snapshot(0), duel.snapshot(1)];
+  duelTV(ui, states);
+  show(main, duel.phase === "setup");
+  for (const p of states)
+    if (duel.online[p.player])
+      send({ ...p, musicOwner: ui.audio.dataset.active === "true" ? -1 : 0 });
+}
 
 let socket,
   active = false,
@@ -67,7 +88,7 @@ function publish() {
 function connect() {
   socket = new WebSocket(location.origin.replace(/^http/, "ws"));
   socket.onopen = () => {
-    if (!phone) send({ type: "tv" });
+    if (!phone) send({ type: "tv", duel: !!duel });
     else if (joinCode) join();
     else status("Menunggu kode");
   };
@@ -81,6 +102,7 @@ function connect() {
         ui.url.textContent = m.url.replace(/^https?:\/\//, "");
         show(main, true);
         status("Menunggu HP");
+        if (duel) syncDuel();
         break;
       case "joined":
         active = true;
@@ -94,12 +116,33 @@ function connect() {
       case "connected":
         active = true;
         lost = false;
+        if (duel) {
+          duel.connection(m.player, true);
+          show(ui.end, true);
+          show(ui.players, false);
+          status(
+            "Duel · " + duel.online.filter(Boolean).length + "/2 HP",
+            true,
+          );
+          syncDuel();
+          break;
+        }
         show(main, false);
         show(ui.end, true);
         status("HP terhubung", true);
         publish();
         break;
       case "action":
+        if (duel) {
+          if (m.version !== duel.players[m.player].version) return;
+          duel.act(m.player, m);
+          if (!["tilt", "reel"].includes(m.name)) syncDuel();
+          if (m.at && m.name !== "tilt")
+            requestAnimationFrame(() =>
+              send({ type: "state", player: m.player, ack: m.at }),
+            );
+          break;
+        }
         if (m.version !== game.version) return;
         if (m.name === "probe" && game.stage === "setup") {
           game.jump = performance.now();
@@ -159,11 +202,25 @@ function connect() {
         latency = Math.round(performance.now() - m.at);
         if (active)
           status(
-            (phone ? "Terhubung" : "HP terhubung") + " · " + latency + " ms",
+            (phone
+              ? state.play === "duel"
+                ? sides[state.player]
+                : "Terhubung"
+              : duel
+                ? "Duel · " + duel.online.filter(Boolean).length + "/2 HP"
+                : "HP terhubung") +
+              " · " +
+              latency +
+              " ms",
             true,
           );
         break;
       case "lost":
+        if (duel) {
+          duel.connection(m.player, false);
+          syncDuel();
+          break;
+        }
         active = false;
         lost = true;
         game.act("pause");
@@ -185,7 +242,8 @@ function connect() {
         if (phone) {
           sessionStorage.removeItem(joinCode);
           location.replace("/hp");
-        } else location.reload();
+        } else if (duel) location.replace("/");
+        else location.reload();
     }
   };
   socket.onclose = () => {
@@ -256,7 +314,25 @@ function render(g) {
   if (s === "ready" && !phone) messages.ready[1] += " · " + g.castMeters + " m";
   if (motion && fight && !relax && g.item < 0)
     messages.fight[1] = "Angkat HP untuk menarik sambil menggulung";
-  familyUI(g, phone, action, messages);
+  if (g.play === "duel") {
+    status(sides[g.player], true);
+    const info =
+      "R" + g.round + "/3 · " + g.remaining + " dtk · " + g.scores.join(" – ");
+    messages[s] = [
+      instruction(g),
+      g.confirmed
+        ? "Menunggu lawan…"
+        : s === "setup"
+          ? "Jaga jarak. Pilih kontrol untuk siap."
+          : s === "paused"
+            ? "Kedua pemain harus siap"
+            : s === "ready"
+              ? "Jarak dikunci 10 m · " + info
+              : s === "done"
+                ? g.scores.join(" – ")
+                : info,
+    ];
+  } else familyUI(g, phone, action, messages);
   show(ui.hud, true);
   [ui.call.textContent, ui.hint.textContent] = messages[s];
   show(ui.meter, fight);
@@ -311,6 +387,20 @@ function render(g) {
   show(ui.wheel, fight);
   show(ui.pause, ["ready", "casting", "wait", "bite", "fight"].includes(s));
   if (s === "paused" && !mode) show(ui.primary, false);
+  if (g.play === "duel") {
+    show(ui.test, false);
+    show(ui.aim, false);
+    if (g.confirmed || s === "result") {
+      show(ui.primary, false);
+      show(ui.motion, false);
+      show(ui.touch, false);
+    }
+    if (s === "done" && !g.confirmed) {
+      show(ui.primary, true);
+      ui.primary.textContent = "Main lagi";
+    }
+    if (s === "paused") ui.primary.textContent = "Siap";
+  }
 }
 let gamma = 0,
   neutralRoll = 0,
@@ -381,9 +471,13 @@ function orientation(e) {
 }
 ui.primary.onclick = () =>
   action(
-    { ready: "cast", bite: "hook", paused: "resume", result: "again" }[
-      state.stage
-    ],
+    {
+      ready: "cast",
+      bite: "hook",
+      paused: "resume",
+      result: "again",
+      done: "again",
+    }[state.stage],
   );
 ui.pause.onclick = () => action("pause");
 function stop() {
@@ -448,6 +542,7 @@ if (phone) {
     lastLite = false;
   let prev = performance.now(),
     sent = 0;
+  let lastDuel = "";
   function frame(t) {
     const lite = checkQuality(t);
     if (lite !== lastLite) {
@@ -458,6 +553,26 @@ if (phone) {
     }
     updateLake(t, game, lite);
     if (active && !lost) {
+      if (duel) {
+        duel.tick(Math.min(0.2, (t - prev) / 1000));
+        const key = duel.players.map((p) => p.version).join("/");
+        if (key !== lastDuel || t - sent >= (lite ? 80 : 50)) {
+          syncDuel();
+          sent = t;
+        }
+        if (
+          duel.phase !== "setup" &&
+          (!lite || key !== lastDuel || t >= nextDraw - 1)
+        ) {
+          nextDraw =
+            t - nextDraw >= 1000 / 30 ? t + 1000 / 30 : nextDraw + 1000 / 30;
+          draw(duel.players, t, lite);
+        }
+        lastDuel = key;
+        prev = t;
+        requestAnimationFrame(frame);
+        return;
+      }
       game.tick(Math.min(0.2, (t - prev) / 1000));
       const changed = shown !== game.version;
       if (!lite || changed || t >= nextDraw - 1) {

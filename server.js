@@ -74,7 +74,8 @@ const send = (s, m) => s?.readyState === 1 && s.send(JSON.stringify(m));
 function closeRoom(r) {
   if (!r || !rooms.delete(r.code)) return;
   clearTimeout(r.timer);
-  for (const s of [r.tv, r.hp]) {
+  for (const slot of r.slots) clearTimeout(slot.timer);
+  for (const s of [r.tv, ...r.slots.map((slot) => slot.hp)]) {
     send(s, { type: "end" });
     s?.close();
   }
@@ -98,7 +99,7 @@ ws.on("connection", (s, req) => {
     if (!BASE_URL && process.env.NODE_ENV === "production")
       publicBase = origin.origin;
   }
-  let room, role;
+  let room, role, player;
   s.on("message", async (raw) => {
     let m;
     try {
@@ -115,7 +116,13 @@ ws.on("connection", (s, req) => {
           code = String(randomInt(100000, 1000000));
         } while (rooms.has(code));
         role = "tv";
-        room = { code, tv: s, token: randomUUID() };
+        room = {
+          code,
+          tv: s,
+          slots: Array.from({ length: m.duel === true ? 2 : 1 }, () => ({
+            token: randomUUID(),
+          })),
+        };
         rooms.set(code, room);
         room.timer = setTimeout(() => closeRoom(room), 300000);
         const url = publicBase + "/hp";
@@ -130,31 +137,53 @@ ws.on("connection", (s, req) => {
         });
       } else if (m.type === "join") {
         const r = rooms.get(m.code);
-        if (!r || r.hp || (r.used && m.token !== r.token))
+        if (!r) return send(s, { type: "error", text: "Kode tidak berlaku" });
+        player = m.token
+          ? r.slots.findIndex((x) => x.token === m.token)
+          : r.slots.findIndex((x) => !x.used);
+        const slot = r.slots[player];
+        if (!slot || slot.hp)
           return send(s, {
             type: "error",
-            text: r ? "Joran sedang dipakai" : "Kode tidak berlaku",
+            text:
+              r.slots.length === 2
+                ? "Duel sudah penuh"
+                : "Joran sedang dipakai",
           });
         room = r;
         role = "hp";
-        r.hp = s;
-        r.used = true;
-        clearTimeout(r.timer);
-        send(s, { type: "joined", token: r.token });
-        send(r.tv, { type: "connected" });
+        // A phone can disappear from Wi-Fi without sending a close frame.
+        let alive = true;
+        s.on("pong", () => {
+          alive = true;
+        });
+        const heartbeat = setInterval(() => {
+          if (!alive) return s.terminate();
+          alive = false;
+          if (s.readyState === 1) s.ping();
+        }, 2000);
+        s.once("close", () => clearInterval(heartbeat));
+        slot.hp = s;
+        slot.used = true;
+        clearTimeout(slot.timer);
+        if (r.slots.every((x) => x.used)) clearTimeout(r.timer);
+        send(s, { type: "joined", token: slot.token, player });
+        send(r.tv, { type: "connected", player });
       }
       return;
     }
     if (role === "tv" && m.type === "end") return closeRoom(room);
-    if (role === "tv" && m.type === "state") send(room.hp, m);
-    if (role === "hp" && m.type === "action") send(room.tv, m);
+    if (role === "tv" && m.type === "state")
+      send(room.slots[m.player ?? 0]?.hp, m);
+    if (role === "hp" && m.type === "action") send(room.tv, { ...m, player });
   });
   s.on("close", () => {
     if (role === "tv") closeRoom(room);
     if (role === "hp" && rooms.has(room.code)) {
-      room.hp = null;
-      send(room.tv, { type: "lost" });
-      room.timer = setTimeout(() => closeRoom(room), 60000);
+      const slot = room.slots[player];
+      slot.hp = null;
+      send(room.tv, { type: "lost", player });
+      slot.timer = setTimeout(() => closeRoom(room), 60000);
     }
   });
 });

@@ -2,21 +2,37 @@
 
 Jadikan HP sebagai joran dan ajak keluarga memancing di Rawa Pening. Perhatikan bayangan ikan di layar besar, tunggu pelampung tenggelam, lalu angkat joran. Siapa yang bisa membawa pulang gabus terberat?
 
-**[▶ Main sekarang di mancing.setiawan.web.id](https://mancing.setiawan.web.id/)**
+**[▶ Main dengan satu HP](https://mancing.setiawan.web.id/)** · **[⚔️ Buka Duel Rawa Pening di TV](https://mancing.setiawan.web.id/?duel=1)**
+
+Punya dua HP? Ajak lawan memancing bersamaan di satu layar. Kalau hanya ada satu HP, mainkan mode Santai atau bergantian mengisi ember bersama keluarga.
+
+## Duel Rawa Pening · 2 pemain
+
+![Dua joran di satu danau dengan indikator tegangan masing-masing](docs/duel.png)
+
+1. Pilih **2 Pemain** di TV sebelum memindai QR. Kedua HP memindai QR yang sama. Pemain pertama di kiri (● P1), pemain kedua di kanan (▲ P2).
+2. Beri jarak saat mengayun. Masing-masing memilih **Pakai gerakan** atau **Pakai sentuhan** untuk menyatakan siap. Tunggu hitung mundur tiga detik.
+3. Mainkan tiga ronde berdurasi maksimal 45 detik. Setiap pemain punya satu lemparan per ronde. Jarak dikunci 10 meter. Jenis ikan dan waktu menunggu setelah lemparan sama untuk keduanya.
+4. Setiap tangkapan bernilai **satu poin**. Jika skor sama, pemain tercepat menang berdasarkan total waktu di ronde ketika keduanya berhasil. Hasilnya seri jika selisih waktu kurang dari setengah detik atau tidak ada ronde pembanding. Jika keduanya gagal di semua ronde, coba lagi!
+5. Pilih **Main lagi** di kedua HP untuk bertanding ulang. Tekan **Kembali ke menu** di TV untuk keluar.
+
+Jika salah satu HP terputus, pertandingan berhenti sementara. Buka kembali tab yang sama dalam 60 detik, lalu kedua pemain menyatakan siap. Jika waktu pemulihan habis, sesi berakhir tanpa pemenang.
+
+## Cara bermain dengan satu HP
 
 ![Ikan meronta saat pemain menggulung senar di Rawa Pening](docs/mancing-play.png)
 
-## Cara bermain
-
 1. Buka [Mancing Mania](https://mancing.setiawan.web.id/) di laptop atau layar TV. Pindai kode QR dengan HP untuk menyambungkan joran.
 2. Pilih **Latihan** jika baru pertama bermain. Gunakan gerakan HP atau tombol sentuh.
-3. Atur jarak lempar antara **5 dan 15 meter**. Ayunkan HP perlahan ke depan atau ketuk **Lempar**.
+3. Perhatikan titik sasaran di TV. Atur jarak lempar antara **5 dan 15 meter**. Ayunkan HP perlahan ke depan atau ketuk **Lempar**.
 4. Saat muncul aba-aba **Angkat!**, angkat ujung HP sedikit atau ketuk **Kaitkan**.
 5. Putar gulungan di layar HP atau tahan tombol untuk menarik ikan. Begitu muncul **Kendurkan**, lepaskan jari. Gulung lagi saat ikan tenang.
 
 | Saat ikan menyambar | Saat ikan tertangkap |
 | :---: | :---: |
 | ![Ikan menyambar umpan dan aba-aba Angkat muncul](docs/mancing-bite.png) | ![Nila berhasil diangkat dengan gelar Si Kilat](docs/mancing-catch.png) |
+
+Jika memilih **Pakai gerakan**, pegang HP pada posisi nyaman saat kalibrasi. Miringkan ke kiri atau kanan untuk mengarahkan joran, lalu angkat sedikit saat menarik ikan. Jika gerakan sulit terbaca, tekan **Jeda** untuk mengatur ulang posisi atau beralih ke sentuhan.
 
 ## Tantangan keluarga
 
@@ -28,4 +44,4 @@ Ingin suasana yang lebih tenang? Pilih **Senja** atau **Malam** di layar besar d
 
 ## Bermain di TV dengan RAM 2 GB
 
-Pilih **Ringan** di samping pilihan suasana danau jika gambar tersendat. Mode ini mengutamakan gerakan joran dan ikan, menyederhanakan latar, dan tetap menampilkan lima bayangan ikan. Pilihan tersimpan di TV. **Auto** memilih mode ringan pada TV yang dikenali, perangkat yang melaporkan RAM hingga 2 GB, atau saat gambar terus tersendat. Pilih **Penuh** untuk menampilkan semua efek danau.
+Jika gambar tersendat, pilih **Ringan** di samping pilihan suasana danau. Mode ini menyederhanakan latar dan menampilkan tiga bayangan ikan per sisi saat duel agar gerakan kedua joran tetap mudah diikuti. Pilihan tersimpan di TV. **Auto** memilih mode ringan pada TV yang dikenali, perangkat yang melaporkan RAM hingga 2 GB, atau saat gambar terus tersendat. Pilih **Penuh** untuk menampilkan semua efek danau.

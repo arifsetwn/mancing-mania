@@ -34,7 +34,8 @@ export function cast(g) {
                 : "kanan";
     }
   }
-  g.kind = g.play === "latihan" ? 0 : Math.floor(Math.random() * 3);
+  g.kind =
+    g.duelKind ?? (g.play === "latihan" ? 0 : Math.floor(Math.random() * 3));
   g.calm = [5, 4, 3][g.kind];
   g.period = [6, 5.5, 5][g.kind];
 }

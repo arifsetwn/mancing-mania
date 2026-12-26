@@ -436,3 +436,88 @@ html {
     gap: 3px;
   }
 }
+#players {
+  display: flex;
+  gap: 0.35em;
+  margin-bottom: 0.7em;
+  font-size: 0.85em;
+}
+#players button {
+  flex: 1;
+  background: #def0f2;
+  color: #143954;
+  padding: 0.65em 0.3em;
+}
+#players .selected {
+  background: #ffcd46;
+  box-shadow: inset 0 0 0 2px #113955;
+}
+#lobby {
+  font-size: 0.78em;
+  color: #075f70;
+}
+#duelBoard {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 49.86%,
+    #ffffffad 50%,
+    transparent 50.14%
+  );
+}
+#duelBoard div,
+#timer {
+  position: absolute;
+  transform: translateX(-50%);
+  background: #042d4aef;
+  border-radius: 18px;
+  text-align: center;
+  padding: 0.65em 1em;
+  box-shadow: 0 3px 0 #001b35;
+}
+#duelBoard div {
+  top: 16%;
+  width: 39%;
+  font-size: clamp(15px, 1.45vw, 32px);
+}
+#timer {
+  left: 50%;
+  top: 8%;
+  font-size: 1.12em;
+  white-space: nowrap;
+}
+#timer.urgent {
+  background: #ab331e;
+}
+#lane0 {
+  left: 25%;
+  border-top: 5px solid #51dcff;
+}
+#lane1 {
+  left: 75%;
+  border-top: 5px solid #ffac48;
+}
+#lane0 b {
+  color: #80eaff;
+}
+#lane1 b {
+  color: #ffc467;
+}
+#duelBoard h2 {
+  margin: 0.05em;
+}
+#duelBoard progress {
+  display: block;
+  width: 100%;
+  height: 1em;
+}
+.dueling footer {
+  display: none;
+}
+@media (max-height: 800px) {
+  #pair {
+    font-size: min(2.12vh, 1.8vw);
+  }
+}

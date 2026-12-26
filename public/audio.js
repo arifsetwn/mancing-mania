@@ -8,6 +8,7 @@ export function createAudio(button) {
     beat = 0,
     next = 0,
     enabled = false,
+    sharedMusic = false,
     muted = false;
   let stage = "",
     danger = false,
@@ -79,7 +80,7 @@ export function createAudio(button) {
     659, 0, 587, 0, 440, 0, 0, 0,
   ];
   function schedule() {
-    if (!enabled || muted || document.hidden) return;
+    if (!enabled || muted || sharedMusic || document.hidden) return;
     if (next < now()) next = now() + 0.03;
     while (next < now() + 0.18) {
       const chord = chords[Math.floor(beat / 8) % 8],
@@ -107,7 +108,7 @@ export function createAudio(button) {
     const audible = enabled && !document.hidden && !muted;
     master.gain.setTargetAtTime(audible ? 0.78 : 0, now(), 0.015);
     music.gain.setTargetAtTime(
-      muted
+      muted || sharedMusic
         ? 0
         : ["fight", "bite", "boss"].includes(stage)
           ? 0.55
@@ -119,6 +120,9 @@ export function createAudio(button) {
     );
   }
   function label() {
+    button.dataset.active = String(
+      enabled && !muted && !document.hidden && ctx?.state === "running",
+    );
     button.textContent = muted ? "Bunyikan" : "Bisukan";
     button.ariaLabel = button.textContent + " musik dan efek di perangkat ini";
     button.title =
@@ -193,6 +197,14 @@ export function createAudio(button) {
   });
   void start();
   return function update(g) {
+    const remote = g.play === "duel" && g.player !== g.musicOwner;
+    if (remote !== sharedMusic) {
+      sharedMusic = remote;
+      if (ctx) {
+        volume();
+        schedule();
+      }
+    }
     const s = g.stage,
       changed = stage !== s;
     weather = document.querySelector("#weather")?.value;

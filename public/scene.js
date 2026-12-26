@@ -3,9 +3,7 @@ import { strike, pull, landed, escapeFish } from "./anime.js";
 import { items } from "./family.js";
 const canvas = document.querySelector("canvas"),
   c = canvas.getContext("2d");
-let pitch = 0,
-  roll = 0,
-  lastFrame = 0;
+const rods = [0, 1].map(() => ({ pitch: 0, roll: 0, lastFrame: 0 }));
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 const shadows = [];
 function silhouette(kind) {
@@ -37,6 +35,23 @@ export function draw(g, now, lite = lightweight) {
     c.setTransform(width / w, 0, 0, height / h, 0, 0);
   }
   c.clearRect(0, 0, w, h);
+  if (Array.isArray(g)) {
+    g.forEach((player, i) => {
+      c.save();
+      c.translate((i * w) / 2, 0);
+      c.beginPath();
+      c.rect(0, 0, w / 2, h);
+      c.clip();
+      paint(player, now, lite, w / 2, h, i);
+      c.restore();
+    });
+    return;
+  }
+  paint(g, now, lite, w, h, 0);
+}
+function paint(g, now, lite, w, h, index) {
+  const t = now / 1000;
+  let { pitch, roll, lastFrame } = rods[index];
   const still =
     motionPreference.matches || localStorage.getItem("still") === "1";
   const factor = 1 - Math.exp(-Math.min(100, now - lastFrame) / 85);
@@ -46,6 +61,7 @@ export function draw(g, now, lite = lightweight) {
   pitch += ((live ? g.lift || 0 : 0) - pitch) * factor;
   roll += ((live ? g.sway || 0 : 0) - roll) * factor;
   if (still) pitch = roll = 0;
+  Object.assign(rods[index], { pitch, roll, lastFrame });
   const wave = still ? 0 : Math.sin(t * 5);
   function icon(str, x, y, size) {
     c.save();
@@ -88,21 +104,27 @@ export function draw(g, now, lite = lightweight) {
         [0.32, 0.125, 0.52, 1],
         [0.24, -0.06, 0.64, 1],
       ];
-      school.forEach(([dx, dy, size, dir], i) => {
-        c.save();
-        c.translate(
-          w * (0.5 + dx - (i ? dir * time * 0.013 : 0)),
-          y + h * (dy + 0.012 * Math.sin(time * 0.72 + i)),
-        );
-        c.scale(dir, 1);
+      school
+        .slice(0, lite && g.play === "duel" ? 3 : 5)
+        .forEach(([dx, dy, size, dir], i) => {
+          c.save();
+          c.translate(
+            w * (0.5 + dx - (i ? dir * time * 0.013 : 0)),
+            y + h * (dy + 0.012 * Math.sin(time * 0.72 + i)),
+          );
+          c.scale(dir, 1);
 
-        c.globalAlpha =
-          (i ? 0.28 : 0.54) * (still ? 1 : Math.min(1, time * 2.5));
-        const scale = Math.min(h / 1260, w / 1840) * size;
-        c.scale(scale, scale);
-        c.drawImage(silhouette(g.kind), -126, -83 + 5 * Math.sin(time * 0.66));
-        c.restore();
-      });
+          c.globalAlpha =
+            (i ? 0.28 : 0.54) * (still ? 1 : Math.min(1, time * 2.5));
+          const scale = Math.min(h / 1260, w / 1840) * size;
+          c.scale(scale, scale);
+          c.drawImage(
+            silhouette(g.kind),
+            -126,
+            -83 + 5 * Math.sin(time * 0.66),
+          );
+          c.restore();
+        });
     }
   }
   if (g.stage === "result" && g.result === "caught") {
