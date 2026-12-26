@@ -1,8 +1,10 @@
 import { cast, reward, familyAction } from "./family.js";
+export const waterY = (meters) => 0.78 - 0.017 * meters;
 export class Game {
   constructor() {
     Object.assign(this, {
       stage: "setup",
+      castMeters: 10,
       play: "santai",
       bucket: [],
       album: [],
@@ -15,7 +17,7 @@ export class Game {
     this.version = 0;
     this.record = 0;
     this.tension = 0;
-    this.distance = 10;
+    this.distance = this.castMeters;
   }
   enter(stage) {
     this.stage = stage;
@@ -32,6 +34,16 @@ export class Game {
     this.enter("result");
   }
   act(name, value) {
+    if (
+      name === "aim" &&
+      this.stage === "ready" &&
+      Number.isInteger(value) &&
+      value >= 5 &&
+      value <= 15
+    ) {
+      this.castMeters = this.distance = value;
+      return;
+    }
     if (familyAction(this, name, value)) return;
     const s = this.stage;
     if (name === "pause" && !["setup", "paused", "result"].includes(s)) {
@@ -44,7 +56,7 @@ export class Game {
       (s === "result" && name === "again")
     ) {
       this.tension = 0;
-      this.distance = 10;
+      this.distance = this.castMeters;
       this.enter("ready");
     } else if (s === "ready" && name === "cast") {
       cast(this);
@@ -52,7 +64,7 @@ export class Game {
       this.enter("casting");
     } else if (s === "bite" && name === "hook") {
       this.fast = this.time <= 0.8;
-      this.distance = this.item >= 0 ? 3 : 10;
+      this.distance = this.item >= 0 ? 3 : this.castMeters;
       this.tension = this.item >= 0 ? 0 : 25;
       this.limit = 0;
       this.enter("fight");

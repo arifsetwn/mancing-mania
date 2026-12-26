@@ -201,7 +201,7 @@ export function strike(g, w, h, still) {
 export function pull(g, x, y, h, w, still) {
   const t = still ? 0 : g.time,
     force = g.struggle ? 1.55 : 0.65;
-  const s = Math.min(w / 820, h / 490) * (0.55 + 0.045 * (10 - g.distance));
+  const s = Math.min(w / 820, h / 490) * (0.55 + 0.03 * (15 - g.distance));
   c.save();
   c.translate(x, y);
   oval(-85 * s, 22 * s, 110 * s, 16 * s, "#00295066");

@@ -395,3 +395,30 @@ html {
     gap: 4px;
   }
 }
+#aim {
+  padding: 0.4em 0.5em 0.85em;
+}
+#aim label,
+#aim div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#aim b {
+  color: #007779;
+  font: 1.4em title;
+}
+#aim div {
+  font-size: 0.8em;
+  color: #496278;
+}
+#range {
+  appearance: auto;
+  accent-color: #007779;
+  height: 40px;
+  width: 100%;
+  margin: 0;
+  border: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}

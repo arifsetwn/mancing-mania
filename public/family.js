@@ -80,7 +80,7 @@ export function familyAction(g, name, v) {
     g.bonus = false;
     g.left = 6;
     g.tension = 0;
-    g.distance = 10;
+    g.distance = g.castMeters;
     g.enter(s === "setup" ? "setup" : "ready");
     return true;
   }
@@ -117,7 +117,7 @@ export function familyAction(g, name, v) {
       g.enter("boss");
     } else if (g.play === "ember" && !g.left) g.enter("done");
     else {
-      g.distance = 10;
+      g.distance = g.castMeters;
       g.tension = 0;
       g.enter("ready");
     }

@@ -1,3 +1,4 @@
+import { waterY } from "./game.js";
 // Illustration coordinates. Keep the shoreline and the fishing platform fixed.
 const W = 540,
   H = 304,
@@ -231,18 +232,20 @@ export function scenery() {
           (t * 0.42 + rand(i)) % 1,
           13 + i,
         );
+      const targetY = H / 2 + ((waterY(g.castMeters) - 0.5) * height) / zoom;
       if (g.stage === "wait" || g.stage === "bite") {
         if (g.stage === "wait" && g.delay - g.time < 1.55) {
           for (let i = 0; i < 8; i++) {
             const phase = (age * 1.4 + i * 0.331) % 1;
             const x = 270 + sin(i * 3) * 18;
-            const y = 201 - phase * 18;
+            const y = targetY + 15 - phase * 18;
             dot(x, y, phase * 2, "#cafbff88");
             dot(x - 0.5, y - 0.5, phase * 0.8, "white");
           }
         }
         const u = age * (g.stage === "bite" ? 1.8 : 1.1);
-        if (u < 1) for (let i = 0; i < 3; i++) ripple(270, 186, u, 26 + 15 * i);
+        if (u < 1)
+          for (let i = 0; i < 3; i++) ripple(270, targetY, u, 26 + 15 * i);
       }
     });
     for (let i = 0; i < 2; i++) {

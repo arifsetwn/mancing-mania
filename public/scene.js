@@ -1,3 +1,4 @@
+import { waterY } from "./game.js";
 import { strike, pull, landed, escapeFish } from "./anime.js";
 import { items } from "./family.js";
 const canvas = document.querySelector("canvas"),
@@ -31,14 +32,50 @@ export function draw(g, now) {
     catchFish(w * 0.5, h * 0.62, h / 340, t);
     return;
   }
-  if (g.stage === "wait" && g.play !== "latihan") {
-    if (g.item >= 0) icon("❓", w * 0.4, h * 0.67, 58);
+  if (g.stage === "ready") {
+    const y = h * waterY(g.castMeters);
+    c.save();
+    c.setLineDash([9, 5]);
+    c.strokeStyle = "#ffffffef";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.ellipse(w / 2, y, 42, 12, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.restore();
+  }
+  if (g.stage === "wait") {
+    const y = h * waterY(g.castMeters);
+    if (g.item >= 0) icon("❓", w * 0.4, y + 25, 58);
     else {
-      c.save();
-      c.filter = "brightness(0)";
-      c.globalAlpha = 0.5;
-      catchFish(w * (0.32 + 0.06 * wave), h * 0.65, h / 1350, t, g.kind);
-      c.restore();
+      // Offset, depth, relative size and heading. The darkest silhouette approaches the bait.
+      const time = still ? 0 : g.time;
+      const progress = still ? 0 : Math.min(1, time / g.delay);
+      const school = [
+        [0.17 - 0.115 * progress, 0.045, 0.95, 1],
+        [-0.31, 0.108, 0.57, -1],
+        [-0.19, -0.045, 0.66, -1],
+        [0.32, 0.125, 0.52, 1],
+        [0.24, -0.06, 0.64, 1],
+      ];
+      school.forEach(([dx, dy, size, dir], i) => {
+        c.save();
+        c.translate(
+          w * (0.5 + dx - (i ? dir * time * 0.013 : 0)),
+          y + h * (dy + 0.012 * Math.sin(time * 0.72 + i)),
+        );
+        c.scale(dir, 1);
+        c.filter = "brightness(0)";
+        c.globalAlpha =
+          (i ? 0.28 : 0.54) * (still ? 1 : Math.min(1, time * 2.5));
+        catchFish(
+          0,
+          0,
+          Math.min(h / 1260, w / 1840) * size,
+          time * 0.22,
+          g.kind,
+        );
+        c.restore();
+      });
     }
   }
   if (g.stage === "result" && g.result === "caught") {
@@ -97,9 +134,9 @@ export function draw(g, now) {
     -100 * Math.sin(Math.PI * jump) +
     h *
       (0.8 -
-        0.19 * p -
+        (0.8 - waterY(g.castMeters)) * p -
         0.35 * Math.sin(p * Math.PI) +
-        (fight ? (10 - g.distance) * 0.017 : 0)) +
+        (fight ? (g.castMeters - g.distance) * 0.017 : 0)) +
     (still ? 0 : 4 * Math.sin(3 * t)) -
     (hooked && g.struggle && !still
       ? Math.abs(Math.sin(g.time * 6)) * h * 0.07

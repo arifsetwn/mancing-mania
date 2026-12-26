@@ -63,3 +63,19 @@ test("release resets timer and simultaneous landing wins", () => {
   }
   assert.equal(g.result, "caught");
 });
+test("cast distance is bounded and locked until next throw", () => {
+  for (const meters of [5, 10, 15]) {
+    const g = new Game();
+    g.act("ready");
+    g.act("aim", meters);
+    for (const invalid of [-1, 16, 5.2, null]) g.act("aim", invalid);
+    g.act("cast");
+    g.act("aim", 9);
+    g.tick(g.delay + 1);
+    g.act("hook");
+    assert.equal(g.distance, meters);
+    g.finish("broken");
+    g.act("again");
+    assert.equal(g.castMeters, meters);
+  }
+});

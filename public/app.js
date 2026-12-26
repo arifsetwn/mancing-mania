@@ -1,3 +1,4 @@
+import { createAudio } from "./audio.js";
 import { scenery } from "./lake.js";
 import { familyUI } from "./menu.js";
 const stats = document.createElement("output");
@@ -22,8 +23,6 @@ let socket,
   lost = false,
   state = {},
   latency,
-  ctx,
-  sound = false,
   lastCue = "",
   mode = "",
   beta,
@@ -200,25 +199,7 @@ ui.full.onclick = () =>
   document.fullscreenElement
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen?.();
-ui.audio.onclick = () => {
-  ctx ??= new AudioContext();
-  ctx.resume();
-  sound = !sound;
-  ui.audio.textContent = sound ? "Suara aktif" : "Suara mati";
-  ui.audio.ariaLabel = ui.audio.textContent;
-  if (sound) tone(600);
-};
-function tone(freq) {
-  if (!sound) return;
-  const o = ctx.createOscillator(),
-    gain = ctx.createGain();
-  o.frequency.value = freq;
-  gain.gain.value = 0.18;
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
-  o.connect(gain).connect(ctx.destination);
-  o.start();
-  o.stop(ctx.currentTime + 0.34);
-}
+const playAudio = createAudio(phone, ui.audio);
 function render(g) {
   const s = g.stage,
     fight = s === "fight",
@@ -257,6 +238,7 @@ function render(g) {
           ? ["Senar putus", "Berhenti menggulung saat ikan meronta."]
           : ["Ikan lepas", "Kaitkan segera saat pelampung tenggelam."],
   };
+  if (s === "ready" && !phone) messages.ready[1] += " · " + g.castMeters + " m";
   familyUI(g, phone, action, messages);
   show(ui.hud, true);
   [ui.call.textContent, ui.hint.textContent] = messages[s];
@@ -271,19 +253,14 @@ function render(g) {
         ? "#ffcb44"
         : "#51e3b2";
   }
+  playAudio(g);
   const cue = danger ? "danger" : s;
   if (cue !== lastCue) {
     lastCue = cue;
     if (cue === "bite" || danger) {
-      tone(danger ? 260 : 880);
-      setTimeout(() => tone(danger ? 230 : 1100), 180);
       if (phone)
         navigator.vibrate?.(danger ? [150, 100, 150, 100, 150] : [80, 70, 80]);
     }
-    if (s === "result")
-      tone(
-        g.result === "caught" ? (g.item >= 0 ? 240 + g.item * 80 : 1020) : 180,
-      );
   }
   if (!phone) return;
   const labels = {
@@ -300,6 +277,12 @@ function render(g) {
         : "Lempar lagi",
   };
   const choose = s === "setup" || s === "paused";
+  show(ui.aim, s === "ready");
+  if (s === "ready" && ui.range.dataset.version !== String(g.version)) {
+    ui.range.dataset.version = g.version;
+    ui.range.value = g.castMeters;
+    ui.meters.textContent = g.castMeters + " m";
+  }
   show(ui.test, s === "setup");
   show(ui.motion, choose);
   show(ui.touch, choose);
@@ -319,6 +302,10 @@ function start(touch, reason = "") {
   ui.notice.textContent = reason;
   action(state.stage === "paused" ? "resume" : "ready");
 }
+ui.range.oninput = () => {
+  ui.meters.textContent = ui.range.value + " m";
+  action("aim", ui.range.valueAsNumber);
+};
 ui.test.onclick = () => action("probe", performance.now());
 ui.touch.onclick = () => start(true);
 ui.motion.onclick = async () => {
@@ -344,6 +331,10 @@ function orientation(e) {
   if (mode !== "motion" || neutral == null || !active) return;
   const delta = beta - neutral;
   if (Math.abs(delta) < 8) armed = true;
+  if (ui.range.matches(":active")) {
+    armed = false;
+    return;
+  }
   if (state.stage === "ready" && armed && delta < -15) {
     armed = false;
     action("cast");
