@@ -74,7 +74,7 @@ export function scenery() {
     c.arc(x, y, r, 0, TAU);
     c.fill();
   }
-  function lighting(index, amount, t) {
+  function lighting(index, amount, t, lite) {
     if (!amount) return;
     c.save();
     c.globalAlpha = amount * [0.24, 0.05, 0.46, 0.79, 0.56][index];
@@ -111,7 +111,7 @@ export function scenery() {
     if (index === 4) {
       c.globalAlpha = amount * 0.55;
       c.beginPath();
-      for (let i = 0; i < 245; i++) {
+      for (let i = 0; i < (lite ? 65 : 245); i++) {
         const y = ((rand(i) * 330 + t * 230) % 330) - 12,
           x = (rand(i + 52) * 560 - y * 0.24 + 560) % 560;
         c.moveTo(x, y);
@@ -120,7 +120,7 @@ export function scenery() {
       c.strokeStyle = "#dafaff";
       c.lineWidth = 0.5;
       c.stroke();
-      for (let i = 0; i < 95; i++)
+      for (let i = 0; i < (lite ? 18 : 95); i++)
         ripple(
           45 + rand(i) * 450,
           135 + rand(i + 6) * 130,
@@ -130,16 +130,16 @@ export function scenery() {
     }
     c.restore();
   }
-  return function update(now, g) {
+  return function update(now, g, lite) {
     if (!img.naturalWidth || !img.complete) return;
     const reduced = media.matches || localStorage.getItem("still") === "1";
-    const size = innerWidth + "-" + innerHeight + "-" + reduced;
+    const size = innerWidth + "-" + innerHeight + "-" + reduced + "-" + lite;
     if (cache !== size) {
       cache = size;
       dirty = true;
     }
-    if (!dirty && (reduced || now - last < 1000 / 30 - 1)) return;
-    if (!reduced && last >= 0) elapsed += Math.min(0.1, (now - last) / 1000);
+    if (!dirty && (reduced || now - last < 1000 / (lite ? 8 : 30) - 1)) return;
+    if (!reduced && last >= 0) elapsed += Math.min(0.3, (now - last) / 1000);
     last = now;
     dirty = false;
     const t = elapsed;
@@ -148,7 +148,11 @@ export function scenery() {
       event = t;
     }
     const age = t - event;
-    const ratio = Math.min(1, 1600 / innerWidth);
+    const ratio = Math.min(
+      1,
+      (lite ? 800 : 1600) / innerWidth,
+      (lite ? 480 : 1080) / innerHeight,
+    );
     const width = Math.round(innerWidth * ratio),
       height = Math.round(innerHeight * ratio);
     if (canvas.width !== width || canvas.height !== height) {
@@ -165,46 +169,49 @@ export function scenery() {
       (height - H * zoom) / 2,
     );
     c.drawImage(img, 0, 0, W, H);
-    // Overscan the clouds so no gaps appear along the ridge.
-    clip(sky, () => {
-      c.drawImage(img, -22 + 18 * sin(t * 0.105), -3, 580, 344);
-      for (let i = 0; i < 5; i++)
-        haze(
-          ((t * 5 + i * 161) % 790) - 125,
-          34 + i * 11,
-          95,
-          6,
-          "#fffceb",
-          0.3,
-        );
-    });
-    for (let i = 0; i < 4; i++) {
-      const x = ((t * 6 + i * 163) % 790) - 125;
-      haze(x, 91 + sin(i * 2) * 10, 108, 28, "#173776", 0.32);
-      haze(x + 43, 109 + sin(t * 0.25 + i) * 4, 110, 10, "#eeffff", 0.63);
+    if (!lite) {
+      // Overscan the clouds so no gaps appear along the ridge.
+      clip(sky, () => {
+        c.drawImage(img, -22 + 18 * sin(t * 0.105), -3, 580, 344);
+        for (let i = 0; i < 5; i++)
+          haze(
+            ((t * 5 + i * 161) % 790) - 125,
+            34 + i * 11,
+            95,
+            6,
+            "#fffceb",
+            0.3,
+          );
+      });
+      for (let i = 0; i < 4; i++) {
+        const x = ((t * 6 + i * 163) % 790) - 125;
+        haze(x, 91 + sin(i * 2) * 10, 108, 28, "#173776", 0.32);
+        haze(x + 43, 109 + sin(t * 0.25 + i) * 4, 110, 10, "#eeffff", 0.63);
+      }
+      haze(512, 12, 107, 117, "#fff4b5", 0.48 + 0.18 * sin(t * 0.94));
     }
-    haze(512, 12, 107, 117, "#fff4b5", 0.48 + 0.18 * sin(t * 0.94));
     // Perspective increases the wavelength and displacement toward the viewer.
     clip(lake, () => {
-      for (let j = 0; j < 145; j++) {
-        const depth = j / 145,
-          y = 126 + 178 * depth;
-        const dx =
-          (0.33 + depth * 2.25) *
-          (sin(j * 0.77 + t * 2.1) + 0.6 * sin(j * 0.26 - t * 1.47));
-        const dy = (0.23 + depth * 0.8) * sin(j * 0.52 + t * 1.85);
-        c.drawImage(
-          img,
-          0,
-          ((y + dy) * img.height) / H,
-          img.width,
-          (1.45 * img.height) / H,
-          dx,
-          y,
-          W,
-          1.45,
-        );
-      }
+      if (!lite)
+        for (let j = 0; j < 145; j++) {
+          const depth = j / 145,
+            y = 126 + 178 * depth;
+          const dx =
+            (0.33 + depth * 2.25) *
+            (sin(j * 0.77 + t * 2.1) + 0.6 * sin(j * 0.26 - t * 1.47));
+          const dy = (0.23 + depth * 0.8) * sin(j * 0.52 + t * 1.85);
+          c.drawImage(
+            img,
+            0,
+            ((y + dy) * img.height) / H,
+            img.width,
+            (1.45 * img.height) / H,
+            dx,
+            y,
+            W,
+            1.45,
+          );
+        }
       // The small canoe rocks independently of the water.
       c.drawImage(
         img,
@@ -217,7 +224,7 @@ export function scenery() {
         42,
         21,
       );
-      for (let i = 0; i < 118; i++) {
+      for (let i = 0; i < (lite ? 28 : 118); i++) {
         const x = i < 40 ? 500 + rand(i) * 34 - 17 : rand(i) * W;
         const y = 137 + rand(i + 180) * 143;
         const a = Math.max(0, sin(t * (2 + rand(i) * 2) + i * 4)) ** 5;
@@ -248,14 +255,15 @@ export function scenery() {
           for (let i = 0; i < 3; i++) ripple(270, targetY, u, 26 + 15 * i);
       }
     });
-    for (let i = 0; i < 2; i++) {
-      c.save();
-      c.translate(i * W, H);
-      c.rotate(0.012 * sin(t * 1.5 + i * 2));
-      c.translate(-i * W, -H + sin(t * 2 + i) * 1.2);
-      clip(plants[i], () => c.drawImage(img, -1, -1, W + 2, H + 2));
-      c.restore();
-    }
+    if (!lite)
+      for (let i = 0; i < 2; i++) {
+        c.save();
+        c.translate(i * W, H);
+        c.rotate(0.012 * sin(t * 1.5 + i * 2));
+        c.translate(-i * W, -H + sin(t * 2 + i) * 1.2);
+        clip(plants[i], () => c.drawImage(img, -1, -1, W + 2, H + 2));
+        c.restore();
+      }
     // A dragonfly skims the flowers, dipping and hovering between passes.
     const flight = t % 17;
     if (flight < 8 && select.value !== "4") {
@@ -314,8 +322,8 @@ export function scenery() {
       const cycle = (t / 60) % 4,
         from = Math.floor(cycle),
         mix = cycle - from;
-      lighting(from, 1 - mix, t);
-      lighting((from + 1) % 4, mix, t);
-    } else lighting(mode, 1, t);
+      lighting(from, 1 - mix, t, lite);
+      lighting((from + 1) % 4, mix, t, lite);
+    } else lighting(mode, 1, t, lite);
   };
 }

@@ -20,6 +20,13 @@ try {
     await tv.waitForTimeout(200);
     await tv.screenshot({ path: "/tmp/lake-" + i + ".png" });
   }
+  await tv.selectOption("#quality", "lite");
+  await tv.selectOption("#weather", "4");
+  await tv.waitForTimeout(400);
+  assert.equal(await tv.locator("#landscape").evaluate((c) => c.width), 800);
+  await tv.selectOption("#quality", "full");
+  await tv.waitForTimeout(200);
+  assert.equal(await tv.locator("#landscape").evaluate((c) => c.width), 1100);
   await tv.click("#still");
   await tv.waitForTimeout(200);
   const still = await frame();

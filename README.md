@@ -25,3 +25,7 @@ Jadikan HP sebagai joran dan ajak keluarga memancing di Rawa Pening. Perhatikan 
 - **Berburu sandal** — Di mode Santai, kadang yang tersangkut justru sandal jepit. Temukan pasangan kiri dan kanan dalam satu sesi untuk membuka lencana **Akhirnya Bisa Pulang!**
 
 Ingin suasana yang lebih tenang? Pilih **Senja** atau **Malam** di layar besar dan nikmati musik serta suara danau. Musik menyala otomatis. Jika peramban menunggu sentuhan, cukup mulai bermain seperti biasa.
+
+## Bermain di TV dengan RAM 2 GB
+
+Pilih **Ringan** di samping pilihan suasana danau jika gambar tersendat. Mode ini mengutamakan gerakan joran dan ikan, menyederhanakan latar, dan tetap menampilkan lima bayangan ikan. Pilihan tersimpan di TV. **Auto** memilih mode ringan pada TV yang dikenali, perangkat yang melaporkan RAM hingga 2 GB, atau saat gambar terus tersendat. Pilih **Penuh** untuk menampilkan semua efek danau.

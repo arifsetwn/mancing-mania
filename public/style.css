@@ -376,8 +376,9 @@ body:not(.phone) {
   background: none;
 }
 html {
-  background: #0874af url(./lake.png) center/cover fixed;
+  background: #0874af;
 }
+#quality,
 #weather {
   font: inherit;
   color: white;
@@ -421,4 +422,17 @@ html {
   border: none;
   cursor: pointer;
   touch-action: pan-y;
+}
+
+@media (max-width: 1050px) {
+  body:not(.phone) header {
+    font-size: 12px;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  body:not(.phone) header div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
 }

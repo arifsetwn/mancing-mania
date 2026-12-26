@@ -1,3 +1,4 @@
+import { quality } from "./quality.js";
 import { createAudio } from "./audio.js";
 import { scenery } from "./lake.js";
 import { familyUI } from "./menu.js";
@@ -126,7 +127,7 @@ function connect() {
         game.act(m.name, m.value);
         if (m.at)
           requestAnimationFrame(() => send({ type: "state", ack: m.at }));
-        publish();
+        if (m.name !== "reel") publish();
         break;
       case "state":
         if (m.ack) {
@@ -441,31 +442,51 @@ if (phone) {
   });
 } else {
   const updateLake = scenery();
+  const checkQuality = quality();
+  let nextDraw = 0,
+    shown = -1,
+    lastLite = false;
   let prev = performance.now(),
     sent = 0;
   function frame(t) {
-    updateLake(t, game);
+    const lite = checkQuality(t);
+    if (lite !== lastLite) {
+      lastLite = lite;
+      minFPS = Infinity;
+      frames = frameStart = 0;
+      nextDraw = 0;
+    }
+    updateLake(t, game, lite);
     if (active && !lost) {
-      if (game.stage === "fight") {
-        if (!frameStart) frameStart = t;
-        frames++;
-        if (t - frameStart >= 1000) {
-          minFPS = Math.min(
-            minFPS,
-            Math.round((frames * 1000) / (t - frameStart)),
-          );
-          stats.hidden = false;
-          stats.textContent = "Min " + minFPS + " fps";
-          frames = 0;
-          frameStart = t;
-        }
-      } else {
-        frameStart = 0;
-        frames = 0;
-      }
       game.tick(Math.min(0.2, (t - prev) / 1000));
-      draw(game, t);
-      if (t - sent >= 50) {
+      const changed = shown !== game.version;
+      if (!lite || changed || t >= nextDraw - 1) {
+        const interval = 1000 / 30;
+        nextDraw =
+          changed || t - nextDraw >= interval
+            ? t + interval
+            : nextDraw + interval;
+        if (game.stage === "fight") {
+          if (!frameStart) frameStart = t;
+          frames++;
+          if (t - frameStart >= 1000) {
+            minFPS = Math.min(
+              minFPS,
+              Math.round((frames * 1000) / (t - frameStart)),
+            );
+            stats.hidden = false;
+            stats.textContent = "Min " + minFPS + " fps";
+            frames = 0;
+            frameStart = t;
+          }
+        } else {
+          frameStart = 0;
+          frames = 0;
+        }
+        draw(game, t, lite);
+      }
+      if (changed || t - sent >= (lite ? 80 : 50)) {
+        shown = game.version;
         render(game);
         publish();
         sent = t;

@@ -6,18 +6,39 @@ const canvas = document.querySelector("canvas"),
 let pitch = 0,
   roll = 0,
   lastFrame = 0;
-export function draw(g, now) {
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+const shadows = [];
+function silhouette(kind) {
+  if (!shadows[kind]) {
+    const sprite = document.createElement("canvas");
+    sprite.width = 252;
+    sprite.height = 166;
+    const pen = sprite.getContext("2d");
+    catchFish(126, 83, 1, 0, kind, pen);
+    pen.globalCompositeOperation = "source-in";
+    pen.fillStyle = "#001c28";
+    pen.fillRect(0, 0, 252, 166);
+    shadows[kind] = sprite;
+  }
+  return shadows[kind];
+}
+let lightweight = false;
+export function draw(g, now, lite = lightweight) {
+  lightweight = lite;
   const w = innerWidth,
     h = innerHeight,
     t = now / 1000;
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
+  const ratio = Math.min(1, (lite ? 960 : 1920) / w, (lite ? 540 : 1080) / h);
+  const width = Math.round(w * ratio),
+    height = Math.round(h * ratio);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+    c.setTransform(width / w, 0, 0, height / h, 0, 0);
   }
   c.clearRect(0, 0, w, h);
   const still =
-    matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    localStorage.getItem("still") === "1";
+    motionPreference.matches || localStorage.getItem("still") === "1";
   const factor = 1 - Math.exp(-Math.min(100, now - lastFrame) / 85);
   lastFrame = now;
   const live =
@@ -74,16 +95,12 @@ export function draw(g, now) {
           y + h * (dy + 0.012 * Math.sin(time * 0.72 + i)),
         );
         c.scale(dir, 1);
-        c.filter = "brightness(0)";
+
         c.globalAlpha =
           (i ? 0.28 : 0.54) * (still ? 1 : Math.min(1, time * 2.5));
-        catchFish(
-          0,
-          0,
-          Math.min(h / 1260, w / 1840) * size,
-          time * 0.22,
-          g.kind,
-        );
+        const scale = Math.min(h / 1260, w / 1840) * size;
+        c.scale(scale, scale);
+        c.drawImage(silhouette(g.kind), -126, -83 + 5 * Math.sin(time * 0.66));
         c.restore();
       });
     }
@@ -176,8 +193,9 @@ export function draw(g, now) {
   line(tipX, tipY, x, y, 2, "#ffffffcf");
   let a = w * 0.94,
     b = h * 1.05;
-  for (let i = 1; i <= 32; i++) {
-    const u = i / 32,
+  const segments = lite ? 16 : 32;
+  for (let i = 1; i <= segments; i++) {
+    const u = i / segments,
       X = w * 0.94 * (1 - u) + tipX * u,
       Y =
         h * 1.05 * (1 - u) +
@@ -237,7 +255,7 @@ export function draw(g, now) {
 }
 
 // Side view of a striped tilapia, drawn in local coordinates around its body.
-function catchFish(x, y, scale, t, kind = 0) {
+function catchFish(x, y, scale, t, kind = 0, c = canvas.getContext("2d")) {
   c.save();
   if (kind === 2) {
     c.scale(1, 0.65);
