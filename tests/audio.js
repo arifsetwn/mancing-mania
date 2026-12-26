@@ -18,6 +18,19 @@ try {
     await p.addInitScript(() => {
       const connect = AudioNode.prototype.connect;
       AudioNode.prototype.connect = function (dest, ...args) {
+        if (
+          !window.fx &&
+          this instanceof GainNode &&
+          dest instanceof GainNode
+        ) {
+          const meter = this.context.createAnalyser();
+          connect.call(this, meter);
+          window.fx = () => {
+            const samples = new Float32Array(meter.fftSize);
+            meter.getFloatTimeDomainData(samples);
+            return Math.max(...samples.map(Math.abs));
+          };
+        }
         if (dest === this.context.destination) {
           const analyser = this.context.createAnalyser();
           connect.call(this, analyser);
@@ -56,15 +69,13 @@ try {
   await page.waitForTimeout(1350);
   const level = async (p) => p.evaluate(() => window.level());
   assert.ok((await level(page)) > 0.001);
-  console.log("Music OK");
-  await page.click("#audio");
-  await page.waitForTimeout(1300);
-  assert.ok((await level(page)) < 0.001);
-  assert.ok((await level(hp)) < 0.001);
-  console.log("No doubled music OK");
+  assert.ok((await level(hp)) > 0.001);
+  for (const p of [page, hp])
+    assert.equal(await p.textContent("#audio"), "Bisukan");
+  console.log("Music active on both screens by default");
   await hp.click("#primary");
   for (const p of [page, hp])
-    await p.waitForFunction(() => window.level?.() > 0.003, null, {
+    await p.waitForFunction(() => window.fx?.() > 0.003, null, {
       timeout: 2000,
     });
   console.log("Cast effects on both screens OK");
@@ -72,8 +83,13 @@ try {
   await page.waitForTimeout(1100);
   assert.ok((await level(page)) < 0.001);
   await hp.locator("#call").filter({ hasText: "Angkat" }).waitFor();
-  await hp.waitForFunction(() => window.level() > 0.01, null, { timeout: 900 });
+  await hp.waitForFunction(() => window.fx() > 0.01, null, { timeout: 900 });
   assert.ok((await level(page)) < 0.001);
+  await hp.click("#audio");
+  await hp.waitForTimeout(450);
+  assert.ok((await level(hp)) < 0.001);
+  await hp.click("#audio");
+  await hp.waitForFunction(() => window.level() > 0.005);
   assert.deepEqual(errors, []);
   console.log("Bite, independent mute OK");
 } finally {

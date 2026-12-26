@@ -28,7 +28,7 @@ function serve(req, res) {
     res.end(readFileSync("node_modules/@fontsource/" + font));
     return;
   }
-  if (!/^\/[a-z]+\.(html|css|js|png|svg)$/.test(file)) {
+  if (!/^\/[a-z]+\.(html|css|js|png|svg|ico)$/.test(file)) {
     res.writeHead(404).end();
     return;
   }
@@ -42,6 +42,7 @@ function serve(req, res) {
         html: "text/html",
         png: "image/png",
         svg: "image/svg+xml",
+        ico: "image/x-icon",
       }[file.split(".")[1]],
     );
     res.end(data);

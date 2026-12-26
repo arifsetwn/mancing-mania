@@ -55,7 +55,6 @@ function publish() {
   const { saved, ...data } = game;
   send({
     ...data,
-    tvAudio: ui.audio.dataset.active === "true",
     type: "state",
     mode,
     album:
@@ -214,7 +213,7 @@ ui.full.onclick = () =>
   document.fullscreenElement
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen?.();
-const playAudio = createAudio(phone, ui.audio);
+const playAudio = createAudio(ui.audio);
 function render(g) {
   const s = g.stage,
     fight = s === "fight",

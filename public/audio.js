@@ -1,5 +1,5 @@
 // Original pentatonic score and procedural effects. All timing uses the audio clock.
-export function createAudio(phone, button) {
+export function createAudio(button) {
   let ctx,
     master,
     music,
@@ -8,8 +8,7 @@ export function createAudio(phone, button) {
     beat = 0,
     next = 0,
     enabled = false,
-    mode = "all";
-  let tvAudio = false;
+    muted = false;
   let stage = "",
     danger = false,
     struggle = false,
@@ -80,7 +79,7 @@ export function createAudio(phone, button) {
     659, 0, 587, 0, 440, 0, 0, 0,
   ];
   function schedule() {
-    if (!enabled || tvAudio || mode !== "all" || document.hidden) return;
+    if (!enabled || muted || document.hidden) return;
     if (next < now()) next = now() + 0.03;
     while (next < now() + 0.18) {
       const chord = chords[Math.floor(beat / 8) % 8],
@@ -105,10 +104,10 @@ export function createAudio(phone, button) {
     }
   }
   function volume() {
-    const audible = enabled && !document.hidden && mode !== "off";
+    const audible = enabled && !document.hidden && !muted;
     master.gain.setTargetAtTime(audible ? 0.78 : 0, now(), 0.015);
     music.gain.setTargetAtTime(
-      tvAudio || mode !== "all"
+      muted
         ? 0
         : ["fight", "bite", "boss"].includes(stage)
           ? 0.55
@@ -120,21 +119,12 @@ export function createAudio(phone, button) {
     );
   }
   function label() {
-    button.textContent =
-      mode === "off"
-        ? "Aktifkan suara"
-        : !enabled || ctx?.state !== "running"
-          ? "Musik siap"
-          : tvAudio || mode === "effects"
-            ? "Efek saja"
-            : "Musik aktif";
-    button.dataset.active = String(
-      enabled && ctx?.state === "running" && !document.hidden,
-    );
-    button.ariaLabel = button.textContent;
-    button.title = phone
-      ? "Aktifkan atau matikan efek"
-      : "Musik dan efek → Efek saja → Senyap";
+    button.textContent = muted ? "Bunyikan" : "Bisukan";
+    button.ariaLabel = button.textContent + " musik dan efek di perangkat ini";
+    button.title =
+      !muted && ctx?.state !== "running"
+        ? "Musik dan efek akan mulai saat interaksi pertama di layar ini"
+        : button.ariaLabel;
   }
   async function start() {
     try {
@@ -153,11 +143,11 @@ export function createAudio(phone, button) {
         document.addEventListener("visibilitychange", () => {
           volume();
           label();
-          if (!document.hidden && enabled && ctx.state !== "running")
+          if (!document.hidden && !muted && ctx.state !== "running")
             ctx.resume().catch(() => {});
         });
         ctx.onstatechange = () => {
-          if (ctx.state === "running" && mode !== "off") {
+          if (ctx.state === "running" && !muted) {
             enabled = true;
             volume();
             schedule();
@@ -166,20 +156,19 @@ export function createAudio(phone, button) {
         };
       }
       await ctx.resume();
-      enabled = mode !== "off" && ctx.state === "running";
+      enabled = !muted && ctx.state === "running";
       volume();
       label();
       schedule();
     } catch {
-      button.textContent = "Coba suara lagi";
+      label();
     }
   }
   button.onclick = async () => {
-    mode = !enabled ? "all" : !phone && mode === "all" ? "effects" : "off";
-
-    if (mode === "off") {
+    muted = !muted;
+    if (muted) {
       enabled = false;
-      volume();
+      if (ctx) volume();
       label();
       return;
     }
@@ -190,7 +179,7 @@ export function createAudio(phone, button) {
   function unlock(e) {
     if (
       (!enabled || ctx?.state !== "running") &&
-      mode !== "off" &&
+      !muted &&
       e.isTrusted &&
       e.target !== button
     )
@@ -199,16 +188,11 @@ export function createAudio(phone, button) {
   for (const event of ["pointerdown", "touchend", "keydown", "click"])
     document.addEventListener(event, unlock, { passive: true });
   label();
+  window.addEventListener("pageshow", () => {
+    if (!muted && ctx?.state === "interrupted") void start();
+  });
   void start();
   return function update(g) {
-    if (phone && tvAudio !== Boolean(g.tvAudio)) {
-      tvAudio = Boolean(g.tvAudio);
-      if (ctx) {
-        volume();
-        schedule();
-      }
-      label();
-    }
     const s = g.stage,
       changed = stage !== s;
     weather = document.querySelector("#weather")?.value;
