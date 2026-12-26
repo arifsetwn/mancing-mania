@@ -8,7 +8,8 @@ export function createAudio(phone, button) {
     beat = 0,
     next = 0,
     enabled = false,
-    mode = localStorage.getItem("audio-" + phone) || "all";
+    mode = "all";
+  let tvAudio = false;
   let stage = "",
     danger = false,
     struggle = false,
@@ -79,7 +80,7 @@ export function createAudio(phone, button) {
     659, 0, 587, 0, 440, 0, 0, 0,
   ];
   function schedule() {
-    if (!enabled || phone || mode !== "all" || document.hidden) return;
+    if (!enabled || tvAudio || mode !== "all" || document.hidden) return;
     if (next < now()) next = now() + 0.03;
     while (next < now() + 0.18) {
       const chord = chords[Math.floor(beat / 8) % 8],
@@ -107,23 +108,29 @@ export function createAudio(phone, button) {
     const audible = enabled && !document.hidden && mode !== "off";
     master.gain.setTargetAtTime(audible ? 0.78 : 0, now(), 0.015);
     music.gain.setTargetAtTime(
-      mode !== "all"
+      tvAudio || mode !== "all"
         ? 0
         : ["fight", "bite", "boss"].includes(stage)
-          ? 0.24
+          ? 0.55
           : stage === "paused"
             ? 0.12
-            : 0.68,
+            : 1.05,
       now(),
       0.055,
     );
   }
   function label() {
-    button.textContent = !enabled
-      ? "Aktifkan suara"
-      : mode === "effects"
-        ? "Efek saja"
-        : "Suara aktif";
+    button.textContent =
+      mode === "off"
+        ? "Aktifkan suara"
+        : !enabled || ctx?.state !== "running"
+          ? "Musik siap"
+          : tvAudio || mode === "effects"
+            ? "Efek saja"
+            : "Musik aktif";
+    button.dataset.active = String(
+      enabled && ctx?.state === "running" && !document.hidden,
+    );
     button.ariaLabel = button.textContent;
     button.title = phone
       ? "Aktifkan atau matikan efek"
@@ -143,10 +150,23 @@ export function createAudio(phone, button) {
         const data = noise.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = 2 * Math.random() - 1;
         setInterval(schedule, 100);
-        document.addEventListener("visibilitychange", volume);
+        document.addEventListener("visibilitychange", () => {
+          volume();
+          label();
+          if (!document.hidden && enabled && ctx.state !== "running")
+            ctx.resume().catch(() => {});
+        });
+        ctx.onstatechange = () => {
+          if (ctx.state === "running" && mode !== "off") {
+            enabled = true;
+            volume();
+            schedule();
+          }
+          label();
+        };
       }
       await ctx.resume();
-      enabled = ctx.state === "running";
+      enabled = mode !== "off" && ctx.state === "running";
       volume();
       label();
       schedule();
@@ -156,7 +176,7 @@ export function createAudio(phone, button) {
   }
   button.onclick = async () => {
     mode = !enabled ? "all" : !phone && mode === "all" ? "effects" : "off";
-    localStorage.setItem("audio-" + phone, mode);
+
     if (mode === "off") {
       enabled = false;
       volume();
@@ -167,12 +187,28 @@ export function createAudio(phone, button) {
     if (enabled) chime([587, 880]);
   };
   // Browsers require a gesture on each screen. Never override an explicit mute.
-  document.addEventListener("click", (e) => {
-    if (!enabled && mode !== "off" && e.isTrusted && e.target !== button)
+  function unlock(e) {
+    if (
+      (!enabled || ctx?.state !== "running") &&
+      mode !== "off" &&
+      e.isTrusted &&
+      e.target !== button
+    )
       start();
-  });
+  }
+  for (const event of ["pointerdown", "touchend", "keydown", "click"])
+    document.addEventListener(event, unlock, { passive: true });
   label();
+  void start();
   return function update(g) {
+    if (phone && tvAudio !== Boolean(g.tvAudio)) {
+      tvAudio = Boolean(g.tvAudio);
+      if (ctx) {
+        volume();
+        schedule();
+      }
+      label();
+    }
     const s = g.stage,
       changed = stage !== s;
     weather = document.querySelector("#weather")?.value;

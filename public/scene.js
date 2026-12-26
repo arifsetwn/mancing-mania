@@ -3,6 +3,9 @@ import { strike, pull, landed, escapeFish } from "./anime.js";
 import { items } from "./family.js";
 const canvas = document.querySelector("canvas"),
   c = canvas.getContext("2d");
+let pitch = 0,
+  roll = 0,
+  lastFrame = 0;
 export function draw(g, now) {
   const w = innerWidth,
     h = innerHeight,
@@ -15,6 +18,13 @@ export function draw(g, now) {
   const still =
     matchMedia("(prefers-reduced-motion: reduce)").matches ||
     localStorage.getItem("still") === "1";
+  const factor = 1 - Math.exp(-Math.min(100, now - lastFrame) / 85);
+  lastFrame = now;
+  const live =
+    !still && ["ready", "casting", "wait", "bite", "fight"].includes(g.stage);
+  pitch += ((live ? g.lift || 0 : 0) - pitch) * factor;
+  roll += ((live ? g.sway || 0 : 0) - roll) * factor;
+  if (still) pitch = roll = 0;
   const wave = still ? 0 : Math.sin(t * 5);
   function icon(str, x, y, size) {
     c.save();
@@ -150,8 +160,18 @@ export function draw(g, now) {
     c.lineTo(bx, by);
     c.stroke();
   }
-  const tipX = w * (0.72 - 0.09 * p),
-    tipY = h * (0.46 + (0.14 * g.tension) / 100 - 0.21 * Math.sin(Math.PI * p));
+  const tug =
+    hooked && !still
+      ? Math.sin(g.time * 13) * (g.struggle ? 0.028 : g.speed * 0.008)
+      : 0;
+  const tipX = w * (0.72 - 0.09 * p + 0.125 * roll + 0.028 * pitch),
+    tipY =
+      h *
+      (0.46 -
+        0.19 * pitch +
+        tug +
+        (0.14 * g.tension) / 100 -
+        0.21 * Math.sin(Math.PI * p));
   c.lineCap = "round";
   line(tipX, tipY, x, y, 2, "#ffffffcf");
   let a = w * 0.94,
@@ -159,7 +179,10 @@ export function draw(g, now) {
   for (let i = 1; i <= 32; i++) {
     const u = i / 32,
       X = w * 0.94 * (1 - u) + tipX * u,
-      Y = h * 1.05 * (1 - u) + tipY * u - h * 0.45 * u * (1 - u);
+      Y =
+        h * 1.05 * (1 - u) +
+        tipY * u -
+        h * (0.45 + (hooked ? g.tension * 0.002 : 0)) * u * (1 - u);
     const width = (21 - 18 * u) * scale;
     line(a, b, X, Y, width + 3, "#062039");
     line(

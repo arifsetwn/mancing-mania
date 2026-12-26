@@ -1,6 +1,13 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({ channel: "chrome" });
+const auto = process.env.AUTOPLAY === "1";
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: [
+    "--autoplay-policy=" +
+      (auto ? "no-user-gesture-required" : "document-user-activation-required"),
+  ],
+});
 try {
   const page = await browser.newPage(),
     hp = await browser.newPage();
@@ -26,7 +33,26 @@ try {
   }
   await page.goto(base);
   await page.waitForSelector("#qr", { timeout: 5000 });
-  await page.click("#audio");
+  if (auto) {
+    await page.waitForFunction(() => window.level?.() > 0.003, null, {
+      timeout: 4000,
+    });
+    console.log("Autoplay before interaction OK");
+  }
+  await hp.goto(base + "/hp?code=" + (await page.textContent("#code")));
+  await hp.click("#touch");
+  await hp.waitForSelector("#range");
+  if (!auto)
+    for (const delay of [1400, 24000]) {
+      await hp.waitForTimeout(delay);
+      await hp.waitForFunction(() => window.level() > 0.004, null, {
+        timeout: 1500,
+      });
+    }
+  if (!auto) {
+    console.log("Phone music through loop OK");
+    await page.click("#still");
+  }
   await page.waitForTimeout(1350);
   const level = async (p) => p.evaluate(() => window.level());
   assert.ok((await level(page)) > 0.001);
@@ -34,9 +60,8 @@ try {
   await page.click("#audio");
   await page.waitForTimeout(1300);
   assert.ok((await level(page)) < 0.001);
-  await hp.goto(base + "/hp?code=" + (await page.textContent("#code")));
-  await hp.click("#touch");
-  await hp.waitForSelector("#range");
+  assert.ok((await level(hp)) < 0.001);
+  console.log("No doubled music OK");
   await hp.click("#primary");
   for (const p of [page, hp])
     await p.waitForFunction(() => window.level?.() > 0.003, null, {

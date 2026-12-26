@@ -55,6 +55,7 @@ function publish() {
   const { saved, ...data } = game;
   send({
     ...data,
+    tvAudio: ui.audio.dataset.active === "true",
     type: "state",
     mode,
     album:
@@ -108,7 +109,21 @@ function connect() {
           });
           return;
         }
-        if (["ready", "resume"].includes(m.name)) mode = m.mode;
+        if (m.name === "tilt") {
+          if (
+            mode === "motion" &&
+            Array.isArray(m.value) &&
+            m.value.length === 2 &&
+            m.value.every((v) => Number.isFinite(v) && Math.abs(v) <= 1)
+          ) {
+            [game.lift, game.sway] = m.value;
+          }
+          return;
+        }
+        if (["ready", "resume"].includes(m.name)) {
+          mode = m.mode;
+          game.lift = game.sway = 0;
+        }
         game.act(m.name, m.value);
         if (m.at)
           requestAnimationFrame(() => send({ type: "state", ack: m.at }));
@@ -239,6 +254,8 @@ function render(g) {
           : ["Ikan lepas", "Kaitkan segera saat pelampung tenggelam."],
   };
   if (s === "ready" && !phone) messages.ready[1] += " · " + g.castMeters + " m";
+  if (motion && fight && !relax && g.item < 0)
+    messages.fight[1] = "Angkat HP untuk menarik sambil menggulung";
   familyUI(g, phone, action, messages);
   show(ui.hud, true);
   [ui.call.textContent, ui.hint.textContent] = messages[s];
@@ -295,9 +312,14 @@ function render(g) {
   show(ui.pause, ["ready", "casting", "wait", "bite", "fight"].includes(s));
   if (s === "paused" && !mode) show(ui.primary, false);
 }
+let gamma = 0,
+  neutralRoll = 0,
+  lastTilt = -Infinity;
 function start(touch, reason = "") {
   mode = touch ? "touch" : "motion";
   neutral = beta;
+  neutralRoll = gamma;
+  lastTilt = -Infinity;
   armed = false;
   ui.notice.textContent = reason;
   action(state.stage === "paused" ? "resume" : "ready");
@@ -328,12 +350,24 @@ ui.motion.onclick = async () => {
 function orientation(e) {
   if (!Number.isFinite(e.beta)) return;
   beta = e.beta;
+  if (Number.isFinite(e.gamma)) gamma = e.gamma;
   if (mode !== "motion" || neutral == null || !active) return;
   const delta = beta - neutral;
   if (Math.abs(delta) < 8) armed = true;
   if (ui.range.matches(":active")) {
     armed = false;
     return;
+  }
+  if (
+    ["ready", "casting", "wait", "bite", "fight"].includes(state.stage) &&
+    (performance.now() - lastTilt >= 40 ||
+      (armed &&
+        ((state.stage === "ready" && delta < -15) ||
+          (state.stage === "bite" && delta > 14))))
+  ) {
+    lastTilt = performance.now();
+    const clamp = (v) => Math.max(-1, Math.min(1, v));
+    action("tilt", [clamp(delta / 32), clamp((gamma - neutralRoll) / 35)]);
   }
   if (state.stage === "ready" && armed && delta < -15) {
     armed = false;

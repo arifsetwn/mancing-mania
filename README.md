@@ -24,4 +24,4 @@ Jadikan HP sebagai joran dan ajak keluarga memancing di Rawa Pening. Perhatikan 
 - **Satu Keluarga, Satu Ember** — Bergantianlah memakai satu HP. Kumpulkan tiga jenis ikan dalam enam lemparan untuk menantang Raja Rawa.
 - **Berburu sandal** — Di mode Santai, kadang yang tersangkut justru sandal jepit. Temukan pasangan kiri dan kanan dalam satu sesi untuk membuka lencana **Akhirnya Bisa Pulang!**
 
-Ingin suasana yang lebih tenang? Pilih **Senja** atau **Malam** di layar besar dan tekan **Aktifkan suara** untuk mendengarkan musik dan suara danau.
+Ingin suasana yang lebih tenang? Pilih **Senja** atau **Malam** di layar besar dan nikmati musik serta suara danau. Musik menyala otomatis. Jika peramban menunggu sentuhan, cukup mulai bermain seperti biasa.
