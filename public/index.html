@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+  <title>Mancing Mania • Strike Nusantara</title>
+  <link rel="stylesheet" href="/style.css" />
+  <body>
+    <canvas></canvas>
+    <header>
+      <span id="status">Menyambung…</span>
+      <div>
+        <button id="still">Kurangi gerak</button>
+        <button id="audio" aria-label="Aktifkan suara">Suara mati</button>
+        <button id="full" aria-label="Layar penuh">⛶</button>
+        <button id="end" hidden>Akhiri sesi</button>
+      </div>
+    </header>
+    <main hidden>
+      <section id="brand">
+        <h1>MANCING<br /><strong>MANIA</strong></h1>
+        <b>STRIKE NUSANTARA</b>
+      </section>
+      <section id="pair" class="paper">
+        <h2>Sambungkan HP</h2>
+        <div>Pindai QR dengan kamera HP</div>
+        <img id="qr" alt="Kode QR kontroler" />
+        <div class="divider">atau masukkan kode</div>
+        <output id="code"></output>
+        <a id="url" target="_blank"></a>
+      </section>
+    </main>
+    <footer>
+      <svg width="24" height="28" viewBox="0 0 24 28">
+        <path
+          fill="#ffcf43"
+          d="M12 27Q1 15 1 11a11 11 0 0 1 22 0Q23 16 12 27"
+        />
+        <circle cx="12" cy="11" r="4" fill="#073458" /></svg
+      >Rawa Pening <small>Jawa Tengah</small>
+    </footer>
+    <section id="hud" hidden>
+      <h2 id="call"></h2>
+      <div id="hint"></div>
+      <div id="meter" hidden>
+        <div id="numbers"></div>
+        <div class="track"><div id="bar"></div></div>
+      </div>
+    </section>
+    <section id="controller" class="paper" hidden>
+      <form id="join">
+        <h2>Sambungkan ke TV</h2>
+        <p>Masukkan kode dari layar TV</p>
+        <input
+          id="pin"
+          inputmode="numeric"
+          required
+          pattern="[0-9]{6}"
+          maxlength="6"
+          placeholder="000000"
+          aria-label="Kode sesi"
+        /><button>Hubungkan</button>
+      </form>
+      <div id="buttons" hidden>
+        <button id="motion">Pakai gerakan</button>
+        <button id="touch">Pakai sentuhan</button>
+        <button id="test">Uji pelampung</button>
+        <button id="primary" hidden></button>
+        <div id="wheel" hidden>
+          <div id="knob"></div>
+          Putar
+        </div>
+        <button id="hold" hidden>Tahan untuk menggulung</button>
+        <button id="pause" hidden>Jeda</button>
+      </div>
+      <div id="notice" role="status"></div>
+    </section>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

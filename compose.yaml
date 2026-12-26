@@ -1,0 +1,10 @@
+services:
+  game:
+    build: .
+    restart: unless-stopped
+    init: true
+    read_only: true
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${HTTP_PORT:-5173}:5173"
+    environment:
+      BASE_URL: "${BASE_URL:-}"

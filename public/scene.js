@@ -1,0 +1,248 @@
+import { strike, pull, landed, escapeFish } from "./anime.js";
+import { items } from "./family.js";
+const canvas = document.querySelector("canvas"),
+  c = canvas.getContext("2d");
+export function draw(g, now) {
+  const w = innerWidth,
+    h = innerHeight,
+    t = now / 1000;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  c.clearRect(0, 0, w, h);
+  const still =
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    localStorage.getItem("still") === "1";
+  const wave = still ? 0 : Math.sin(t * 5);
+  function icon(str, x, y, size) {
+    c.save();
+    c.font = size + "px system-ui";
+    c.textAlign = "center";
+    c.fillText(str, x, y);
+    c.restore();
+  }
+  if (g.stage === "result" && g.result === "broken" && !still && g.time < 1.2) {
+    escapeFish(g, w, h);
+    return;
+  }
+  if (g.stage === "boss") {
+    icon("👑", w * 0.5, h * 0.47, 75);
+    catchFish(w * 0.5, h * 0.62, h / 340, t);
+    return;
+  }
+  if (g.stage === "wait" && g.play !== "latihan") {
+    if (g.item >= 0) icon("❓", w * 0.4, h * 0.67, 58);
+    else {
+      c.save();
+      c.filter = "brightness(0)";
+      c.globalAlpha = 0.5;
+      catchFish(w * (0.32 + 0.06 * wave), h * 0.65, h / 1350, t, g.kind);
+      c.restore();
+    }
+  }
+  if (g.stage === "result" && g.result === "caught") {
+    if (g.item >= 0) {
+      const x = g.badge ? w * (0.3 + 0.4 * Math.min(1, g.time / 2)) : w / 2;
+      c.save();
+      c.translate(x, h * 0.64 + wave * (5 + g.item));
+      c.rotate(wave * 0.2);
+      if (!g.item && g.side === "kanan") c.scale(-1, 1);
+      icon(g.badge ? "🩴🩴" : items[g.item][0], 0, 0, h * 0.2);
+      c.restore();
+    } else {
+      landed(g, w, h, still);
+      if (!still && g.time < 0.5) return;
+      if (g.pose) {
+        icon("🎣" + g.pose, w * 0.28, h * 0.62, 78);
+        icon(g.pose, w * 0.43, h * 0.59, 67);
+      } else
+        icon(
+          {
+            "Si Kilat": "⚡",
+            "Tangan Dingin": "😎",
+            "Bintang Rawa": "⭐",
+            "Nyaris Putus!": "🪢",
+          }[g.title] || "",
+          w * 0.29,
+          h * 0.51,
+          54,
+        );
+    }
+    return;
+  }
+  if (g.stage === "bite" && g.item < 0) {
+    strike(g, w, h, still);
+    return;
+  }
+  const fight = g.stage === "fight",
+    bite = g.stage === "bite";
+  const p =
+    g.stage === "casting"
+      ? g.time / 0.8
+      : ["ready", "setup", "result"].includes(g.stage)
+        ? 0
+        : 1;
+  const hooked = fight && g.item < 0;
+  const x =
+    w *
+    (0.69 -
+      0.19 * p +
+      (hooked ? 0.09 : 0) +
+      (fight && !still
+        ? (g.struggle ? 0.065 : 0.025) * Math.sin(g.time * 3)
+        : 0));
+  const jump = g.jump ? Math.max(0, 1 - (now - g.jump) / 750) : 0;
+  const y =
+    -100 * Math.sin(Math.PI * jump) +
+    h *
+      (0.8 -
+        0.19 * p -
+        0.35 * Math.sin(p * Math.PI) +
+        (fight ? (10 - g.distance) * 0.017 : 0)) +
+    (still ? 0 : 4 * Math.sin(3 * t)) -
+    (hooked && g.struggle && !still
+      ? Math.abs(Math.sin(g.time * 6)) * h * 0.07
+      : 0);
+  const scale = Math.max(0.75, h / 820);
+  function line(ax, ay, bx, by, width, color) {
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.beginPath();
+    c.moveTo(ax, ay);
+    c.lineTo(bx, by);
+    c.stroke();
+  }
+  const tipX = w * (0.72 - 0.09 * p),
+    tipY = h * (0.46 + (0.14 * g.tension) / 100 - 0.21 * Math.sin(Math.PI * p));
+  c.lineCap = "round";
+  line(tipX, tipY, x, y, 2, "#ffffffcf");
+  let a = w * 0.94,
+    b = h * 1.05;
+  for (let i = 1; i <= 32; i++) {
+    const u = i / 32,
+      X = w * 0.94 * (1 - u) + tipX * u,
+      Y = h * 1.05 * (1 - u) + tipY * u - h * 0.45 * u * (1 - u);
+    const width = (21 - 18 * u) * scale;
+    line(a, b, X, Y, width + 3, "#062039");
+    line(
+      a,
+      b,
+      X,
+      Y,
+      width,
+      i % 6 === 0 ? "#ffb531" : i < 6 ? "#965027" : "#144163",
+    );
+    line(a, b - 1, X, Y - 1, width * 0.2, "#ffffff75");
+    a = X;
+    b = Y;
+  }
+  if (hooked) {
+    pull(g, x, y, h, w, still);
+    return;
+  }
+  c.save();
+  c.translate(x, y);
+  c.scale(scale, scale);
+  if (p === 0 || p === 1)
+    for (let i = 0; i < 3; i++) {
+      const r = (t * (bite || g.struggle ? 2 : 0.6) + i / 3) % 1;
+      c.beginPath();
+      c.ellipse(0, 0, 12 + r * 70, 4 + r * 14, 0, 0, Math.PI * 2);
+      c.strokeStyle = "rgba(255,255,255," + (1 - r) + ")";
+      c.lineWidth = 2;
+      c.stroke();
+    }
+  if (!bite) {
+    c.rotate(0.16 * Math.sin(t * 3));
+    line(0, 0, 0, -52, 6, "#192846");
+    line(0, -40, 0, -54, 4, "#ff452d");
+    c.beginPath();
+    c.ellipse(0, -14, 13, 18, 0, 0, Math.PI * 2);
+    c.fillStyle = "#ff3c27";
+    c.fill();
+    c.strokeStyle = "#142e49";
+    c.stroke();
+    line(-10, -10, 10, -10, 8, "white");
+  } else {
+    c.font = "80px title";
+    c.textAlign = "center";
+    c.strokeStyle = "#092849";
+    c.lineWidth = 9;
+    c.strokeText("!", 0, -24);
+    c.fillStyle = "#ffd524";
+    c.fillText("!", 0, -24);
+  }
+  c.restore();
+}
+
+// Side view of a striped tilapia, drawn in local coordinates around its body.
+function catchFish(x, y, scale, t, kind = 0) {
+  c.save();
+  if (kind === 2) {
+    c.scale(1, 0.65);
+    y /= 0.65;
+    c.filter = c.filter === "none" ? "sepia(.9)" : c.filter;
+  } else if (kind === 1) {
+    c.scale(0.83, 1);
+    x /= 0.83;
+    c.filter = c.filter === "none" ? "hue-rotate(55deg)" : c.filter;
+  }
+  c.translate(x, y + 5 * Math.sin(t * 3));
+  c.scale(scale, scale);
+  c.rotate(-0.13);
+  c.strokeStyle = "#082e48";
+  c.lineWidth = 3;
+  function shape(path, color) {
+    const p = new Path2D(path);
+    c.fillStyle = color;
+    c.fill(p);
+    c.stroke(p);
+    return p;
+  }
+  const fin = "#df784a";
+  shape(
+    "M-52 -23 L-45 -56 L-36 -48 L-31 -59 L-23 -51 L-13 -60 L-9 -50 Q35 -57 67 -19 L42 -6 Z",
+    fin,
+  );
+  shape("M-16 23 Q20 67 56 26 L40 14 Z", fin);
+  shape("M47 -6 Q81 -28 100 -27 Q112 0 100 30 Q80 29 47 10 Z", fin);
+  const gradient = c.createLinearGradient(0, -38, 0, 36);
+  ["#114865", "#55a7aa", "#b3ddd1", "#ffdfa0"].forEach((color, i) =>
+    gradient.addColorStop(i / 3, color),
+  );
+  const body = shape(
+    "M-90 5 Q-50 -70 28 -30 L70 -9 L70 12 Q-14 74 -90 5 Z",
+    gradient,
+  );
+  c.save();
+  c.clip(body);
+  c.fillStyle = "#09355660";
+  for (let i = -30; i < 66; i += 16) {
+    c.beginPath();
+    c.moveTo(i, -45);
+    c.lineTo(i + 11, -45);
+    c.lineTo(i + 5, 18);
+    c.fill();
+  }
+  c.restore();
+  shape("M-36 4 Q-13 -2 1 23 Q-28 28 -36 4", "#f1a25c");
+  c.beginPath();
+  c.arc(-61, -6, 10, 0, 2 * Math.PI);
+  c.fillStyle = "#ffdb72";
+  c.fill();
+  c.stroke();
+  c.beginPath();
+  c.arc(-63, -6, 6, 0, 2 * Math.PI);
+  c.fillStyle = "#072a3d";
+  c.fill();
+  c.beginPath();
+  c.arc(-65, -8, 2, 0, 2 * Math.PI);
+  c.fillStyle = "white";
+  c.fill();
+  c.beginPath();
+  c.moveTo(-85, 9);
+  c.quadraticCurveTo(-75, 16, -67, 7);
+  c.stroke();
+  c.restore();
+}
