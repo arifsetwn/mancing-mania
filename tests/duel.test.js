@@ -84,7 +84,8 @@ test("score and time tie-break only compare mutual catches", () => {
   );
   assert.equal(standings([[null, 4]]).winner, "P2 menang!");
 });
-test("independent motion, reeling and scoring across three rounds", () => {
+test("independent motion, reeling and scoring across three rounds", (t) => {
+  t.mock.method(Math, "random", () => 0.8);
   const d = start();
   const [a, b] = d.players;
   a.mode = "motion";
@@ -116,4 +117,31 @@ test("independent motion, reeling and scoring across three rounds", () => {
   assert.equal(d.phase, "done");
   assert.deepEqual(d.snapshot(0).scores, [2, 2]);
   assert.equal(d.snapshot(1).winner, "Seri!");
+});
+test("duel rolls once per round: 50% shared items, both players can score", (t) => {
+  let roll = 0;
+  t.mock.method(Math, "random", () => roll);
+  let count = 0;
+  for (let n = 0; n < 100; n++) {
+    roll = n / 100;
+    const d = start();
+    const [a, b] = d.players;
+    send(d, 0, "cast");
+    roll = 1 - roll * 0.5 - 0.01;
+    send(d, 1, "cast");
+    assert.equal(a.item, b.item);
+    assert.equal(a.side, b.side);
+    assert.equal(a.item >= 0, n < 50);
+    if (a.item < 0) continue;
+    count++;
+    d.tick(a.delay + 1);
+    for (const i of [0, 1]) send(d, i, "hook");
+    for (let j = 0; j < 30; j++) {
+      for (const i of [0, 1]) send(d, i, "reel", 1);
+      d.tick(0.1);
+    }
+    assert.deepEqual(d.snapshot(0).scores, [1, 1]);
+    assert.equal(a.records.some(Boolean), false);
+  }
+  assert.equal(count, 50);
 });

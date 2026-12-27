@@ -1,4 +1,4 @@
-import { fish } from "./family.js";
+import { fish, rollItem } from "./family.js";
 import { Game } from "./game.js";
 export const sides = ["● P1 · Kiri", "▲ P2 · Kanan"];
 export function standings(rows) {
@@ -60,6 +60,9 @@ export class Duel {
     this.roundNumber = this.rows.length + 1;
     this.remaining = 45;
     this.times = [null, null];
+    const item = rollItem();
+    if (item === 0)
+      this.sandalSide = this.sandalSide === "kiri" ? "kanan" : "kiri";
     const delay = 3 + Math.random() * 5;
     for (const g of this.players) {
       g.enter("ready");
@@ -67,6 +70,8 @@ export class Duel {
       g.tension = 0;
       g.duelKind = this.order[this.rows.length];
       g.duelDelay = delay;
+      g.duelItem = item;
+      g.duelSide = this.sandalSide;
       g.result = null;
       g.lift = g.sway = 0;
     }

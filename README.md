@@ -13,7 +13,7 @@ Punya dua HP? Ajak lawan memancing bersamaan di satu layar. Kalau hanya ada satu
 1. Pilih **2 Pemain** di TV sebelum memindai QR. Kedua HP memindai QR yang sama. Pemain pertama di kiri (● P1), pemain kedua di kanan (▲ P2).
 2. Beri jarak saat mengayun. Masing-masing memilih **Pakai gerakan** atau **Pakai sentuhan** untuk menyatakan siap. Tunggu hitung mundur tiga detik.
 3. Mainkan tiga ronde berdurasi maksimal 45 detik. Setiap pemain punya satu lemparan per ronde. Jarak dikunci 10 meter. Jenis ikan dan waktu menunggu setelah lemparan sama untuk keduanya.
-4. Setiap tangkapan bernilai **satu poin**. Jika skor sama, pemain tercepat menang berdasarkan total waktu di ronde ketika keduanya berhasil. Hasilnya seri jika selisih waktu kurang dari setengah detik atau tidak ada ronde pembanding. Jika keduanya gagal di semua ronde, coba lagi!
+4. Setiap ronde punya peluang **50%** mendapat benda kocak. Kedua pemain menghadapi ikan atau benda yang sama. Setiap tangkapan bernilai **satu poin**. Jika skor sama, pemain tercepat menang berdasarkan total waktu di ronde ketika keduanya berhasil. Hasilnya seri jika selisih waktu kurang dari setengah detik atau tidak ada ronde pembanding. Jika keduanya gagal di semua ronde, coba lagi!
 5. Pilih **Main lagi** di kedua HP untuk bertanding ulang. Tekan **Kembali ke menu** di TV untuk keluar.
 
 Jika salah satu HP terputus, pertandingan berhenti sementara. Buka kembali tab yang sama dalam 60 detik, lalu kedua pemain menyatakan siap. Jika waktu pemulihan habis, sesi berakhir tanpa pemenang.
@@ -43,7 +43,7 @@ Jika memilih **Pakai gerakan**, pegang HP pada posisi nyaman saat kalibrasi. Mir
 
 - **Tebak Ikan** — Ajak penonton menebak bayangan yang mendekati umpan. Cari kumis panjang lele, ekor bercabang patin, atau sirip panjang gurame.
 - **Satu Keluarga, Satu Ember** — Bergantianlah memakai satu HP. Kumpulkan tiga jenis ikan dalam enam lemparan untuk menantang Raja Rawa.
-- **Berburu sandal** — Setelah tangkapan ikan pertama di luar latihan, setiap lemparan di mode Santai punya peluang 40% mendapat benda kocak, termasuk sandal jepit. Temukan pasangan kiri dan kanan dalam satu sesi untuk membuka lencana **Akhirnya Bisa Pulang!**
+- **Berburu sandal** — Setelah tangkapan ikan pertama di luar latihan, setiap lemparan di mode Santai punya peluang 50% mendapat benda kocak, termasuk sandal jepit. Temukan pasangan kiri dan kanan dalam satu sesi untuk membuka lencana **Akhirnya Bisa Pulang!**
 
 Ingin suasana yang lebih tenang? Pilih **Senja** atau **Malam** di layar besar dan nikmati musik serta suara danau. Musik menyala otomatis. Jika peramban menunggu sentuhan, cukup mulai bermain seperti biasa.
 

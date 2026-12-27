@@ -15,7 +15,7 @@
 - Satu lemparan per pemain per ronde, maksimal 45 detik sejak aba-aba mulai. Tampilkan peringatan pada lima detik terakhir. Jika waktu habis, tangkapan yang belum didaratkan tidak menghasilkan poin.
 - TV mengundi satu urutan nila, mujair dan gabus untuk satu pertandingan. Kedua pemain mendapat spesies, pola perlawanan, dan jeda sambaran yang sama, dihitung dari pelampung masing-masing jatuh. Jarak dikunci 10 m. HP menjelaskan alasan penguncian. Pengaturan 5–15 m tetap tersedia di mode santai.
 - Tangkapan berhasil bernilai **1 poin**. Keduanya bisa mendapat poin dalam ronde yang sama. Jika skor akhir sama dan keduanya punya tangkapan, pemenang ditentukan dari jumlah waktu pada ronde yang sama-sama berhasil, dihitung dari aba-aba mulai hingga ikan didaratkan. Jika tidak ada ronde pembanding atau selisih total di bawah 0,5 detik, hasil seri. Skor 0–0 menawarkan ulang pertandingan.
-- Contoh hasil 2–2 dengan keberhasilan bersama hanya di ronde kedua. P1 selesai dalam 22 detik dan P2 dalam 25 detik pada ronde itu. P1 menang. Berat acak, gelar dan benda kocak tidak memengaruhi hasil. Nonaktifkan benda kocak selama duel.
+- Contoh hasil 2–2 dengan keberhasilan bersama hanya di ronde kedua. P1 selesai dalam 22 detik dan P2 dalam 25 detik pada ronde itu. P1 menang. Setiap ronde memiliki peluang 50% mendapat benda kocak yang sama untuk kedua pemain. Benda yang berhasil diangkat bernilai satu poin tanpa lemparan tambahan. Berat dan gelar tidak memengaruhi skor.
 
 ## 3. Tampilan dan suara
 

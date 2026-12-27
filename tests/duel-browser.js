@@ -19,6 +19,7 @@ try {
   }
   await tv.addInitScript(() => {
     localStorage.setItem("graphics", "lite");
+    Math.random = () => 0.75;
     const clear = CanvasRenderingContext2D.prototype.clearRect;
     window.framesDrawn = 0;
     CanvasRenderingContext2D.prototype.clearRect = function (...args) {

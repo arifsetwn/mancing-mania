@@ -112,7 +112,7 @@ test("species cycles, records, title priority and pause", (t) => {
     assert.ok(g.records[k]);
   }
 });
-test("40% item rolls after first fish in casual mode only", (t) => {
+test("50% item rolls after first fish in casual mode only", (t) => {
   let roll = 0;
   t.mock.method(Math, "random", () => roll);
   const g = start();
@@ -128,7 +128,7 @@ test("40% item rolls after first fish in casual mode only", (t) => {
       g.act("cast");
       if (g.item >= 0) n++;
     }
-    assert.equal(n, play === "santai" ? 40 : 0);
+    assert.equal(n, play === "santai" ? 50 : 0);
   }
 });
 test("first species unlocks one rod, locked rods cannot be selected", () => {

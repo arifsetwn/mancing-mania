@@ -51,6 +51,8 @@ export function familyUI(g, phone, action, messages) {
     if (won && g.prize)
       line.textContent += (line.textContent ? " · " : "") + "🎁 " + g.prize;
     if (item && won) line.textContent = "Lempar lagi gratis";
+    if (item && !won)
+      messages.result = ["Benda lepas", label + " · Coba lagi!"];
   }
   messages.handoff = ["Giliran berikutnya", "Serahkan HP lalu tekan Siap"];
   messages.boss = [

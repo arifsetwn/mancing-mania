@@ -1,5 +1,5 @@
 import { sides } from "./duel.js";
-import { fish } from "./family.js";
+import { fish, items } from "./family.js";
 export function instruction(g) {
   switch (g.stage) {
     case "setup":
@@ -24,8 +24,8 @@ export function instruction(g) {
           : "Gulung";
     case "result":
       return {
-        caught: fish[g.kind] + " · +1",
-        missed: "Ikan lepas",
+        caught: (g.item >= 0 ? items[g.item][1] : fish[g.kind]) + " · +1",
+        missed: g.item >= 0 ? "Benda lepas" : "Ikan lepas",
         broken: "Senar putus",
         timeout: "Waktu habis",
       }[g.result];
@@ -79,7 +79,8 @@ export function duelTV(ui, states) {
         : p.stage === "ready"
           ? "Jarak 10 m"
           : p.stage === "result"
-            ? p.prize ||
+            ? p.badge ||
+              p.prize ||
               (p.phase === "between" ? "Ronde selesai" : "Menunggu lawan")
             : "";
     const meter = panel.children[3];

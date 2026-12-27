@@ -167,10 +167,10 @@ Pelampung tenggelam. Joran melengkung dalam, musik makin tegang, lalu muncul …
 
 **Aturan kemunculan yang diusulkan**
 
-- Setelah pemain menangkap ikan pertama di luar tutorial, setiap lemparan santai punya peluang 40% mendapat benda. Benda dapat muncul berturut-turut. Nonaktifkan kejutan ini selama tutorial dan kompetisi.
+- Setelah pemain menangkap ikan pertama di luar tutorial, setiap lemparan santai punya peluang 50% mendapat benda. Benda dapat muncul berturut-turut. Di Duel, peluangnya 50% setiap ronde untuk satu benda yang sama bagi kedua pemain. Latihan dan Ember tetap khusus ikan.
 - Tentukan isi kail saat melempar. Untuk benda, tampilkan bayangan samar bertanda **?** sebagai pengganti tiga pilihan Tebak Ikan. Biarkan keluarga menebak bebas sampai benda terangkat.
 - Gunakan aba-aba angkat yang sama seperti saat ikan menyambar. Begitu terkait, TV menampilkan **Gulung**. Benda terasa berat tetapi tidak meronta. Tiga putaran atau tiga detik menahan tombol cukup untuk mengangkatnya tanpa risiko senar putus.
-- Berikan satu lemparan pengganti jika benda terangkat. Benda tidak mendapat gelar ikan dan tidak masuk rekor berat atau target ember. Tampilkan tombol lanjut sejak awal lelucon agar pemain bisa melewatinya.
+- Di Santai, berikan satu lemparan pengganti jika benda terangkat. Di Duel, beri satu poin tanpa lemparan tambahan. Benda tidak mendapat gelar ikan dan tidak masuk rekor berat atau target ember. Tampilkan tombol lanjut sejak awal lelucon agar pemain bisa melewatinya.
 - Simpan sandal kiri dan kanan selama sesi, termasuk saat berganti pemain. Jika baru satu sisi ditemukan, sandal berikutnya pasti pasangannya. Saat lengkap, kedua sandal berjalan sendiri melintasi TV dan keluarga mendapat lencana **Akhirnya Bisa Pulang!** satu kali per sesi.
 
 **Uji fitur.** Paksa kemunculan sandal kiri, ganti pemain, lalu munculkan sandal berikutnya pada lemparan selanjutnya. Pastikan sandal kanan muncul, lencana terbuka sekali, rekor ikan tetap sama, dan koleksi kembali kosong saat sesi berakhir.

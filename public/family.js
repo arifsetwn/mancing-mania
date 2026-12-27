@@ -17,6 +17,9 @@ export const items = [
   ["📺", "Remote TV", "Pantes dari tadi dicari!"],
   ["☂️", "Payung terbalik", "Hujan lokal. Satu orang saja."],
 ];
+export function rollItem() {
+  return Math.random() < 0.5 ? Math.floor(Math.random() * items.length) : -1;
+}
 export function cast(g) {
   g.item = -1;
   g.prize = "";
@@ -27,20 +30,19 @@ export function cast(g) {
   g.holdLesson = false;
   g.learned = false;
   if (g.play === "ember") g.left--;
-  else if (g.play === "santai" && g.eligible) {
-    if (Math.random() < 0.4) {
-      g.item = Math.floor(Math.random() * items.length);
-      if (!g.item)
-        g.side =
-          g.sandal === "kiri"
-            ? "kanan"
-            : g.sandal === "kanan"
+  else if (g.play === "duel") g.item = g.duelItem ?? -1;
+  else if (g.play === "santai" && g.eligible) g.item = rollItem();
+  if (g.item === 0)
+    g.side =
+      g.play === "duel"
+        ? g.duelSide
+        : g.sandal === "kiri"
+          ? "kanan"
+          : g.sandal === "kanan"
+            ? "kiri"
+            : Math.random() < 0.5
               ? "kiri"
-              : Math.random() < 0.5
-                ? "kiri"
-                : "kanan";
-    }
-  }
+              : "kanan";
   g.kind =
     g.duelKind ??
     (g.play === "latihan" ? 0 : Math.floor(Math.random() * fish.length));
@@ -50,7 +52,7 @@ export function cast(g) {
 export function reward(g) {
   if (g.item >= 0) {
     if (!g.item && !g.pair) {
-      if (g.sandal) {
+      if (g.sandal && g.sandal !== g.side) {
         g.pair = true;
         g.badge = "Akhirnya Bisa Pulang!";
       } else g.sandal = g.side;
