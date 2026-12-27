@@ -1,4 +1,4 @@
-import { fish, items } from "./family.js";
+import { fish, items, rods } from "./family.js";
 const menu = document.createElement("div"),
   line = document.createElement("div");
 menu.id = "menu";
@@ -29,7 +29,7 @@ export function familyUI(g, phone, action, messages) {
   if (s === "wait" && !training)
     messages.wait = item
       ? ["Tunggu sambaran", "?  Ada apa di kail?"]
-      : ["Tunggu sambaran", "Tebak ikan!   Nila · Mujair · Gabus"];
+      : ["Tunggu sambaran", "Tebak ikan!  " + fish.join(" · ")];
   if (s === "bite" && training)
     messages.bite[1] += " · " + Math.ceil(6 - g.time) + " detik";
   if (s === "fight" && item)
@@ -48,6 +48,8 @@ export function familyUI(g, phone, action, messages) {
           ];
     else messages.result[1] = label + " · " + messages.result[1];
     if (g.badge && !item) line.textContent += " · " + g.badge;
+    if (won && g.prize)
+      line.textContent += (line.textContent ? " · " : "") + "🎁 " + g.prize;
     if (item && won) line.textContent = "Lempar lagi gratis";
   }
   messages.handoff = ["Giliran berikutnya", "Serahkan HP lalu tekan Siap"];
@@ -66,7 +68,7 @@ export function familyUI(g, phone, action, messages) {
       ]
     : ["Ronde selesai", g.bucket.length + " jenis terkumpul"];
   if (!phone) return;
-  const key = [g.version, g.pose, g.play].join("/");
+  const key = [g.version, g.pose, g.play, g.rod].join("/");
   if (old === key) return;
   old = key;
   menu.replaceChildren();
@@ -89,6 +91,20 @@ export function familyUI(g, phone, action, messages) {
           : "Lempar lagi"
       : "Lempar lagi";
     add("Ganti pemain", "pass");
+    if (g.records.some(Boolean)) {
+      const picker = document.createElement("select");
+      picker.id = "rods";
+      picker.ariaLabel = "Pilih joran";
+      rods.forEach((r, i) =>
+        picker.add(
+          new Option((g.records[i] ? "" : "🔒 ") + r.name + " · " + fish[i], i),
+        ),
+      );
+      for (const opt of picker.options) opt.disabled = !g.records[opt.index];
+      picker.value = g.rod;
+      picker.onchange = () => action("rod", Number(picker.value));
+      menu.append(picker);
+    }
     if (won && !item && !g.pose && !training)
       for (const p of ["😎", "🤩", "🥳"]) add("Jepret " + p, "pose", p);
   }

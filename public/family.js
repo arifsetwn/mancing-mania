@@ -1,4 +1,12 @@
-export const fish = ["Nila", "Mujair", "Gabus"];
+export const fish = ["Nila", "Mujair", "Gabus", "Lele", "Patin", "Gurame"];
+export const rods = [
+  { name: "Toska", shaft: "#00d6ba", band: "#fff49c" },
+  { name: "Amatis", shaft: "#b06aff", band: "#fce7ff" },
+  { name: "Surya", shaft: "#ff6329", band: "#ffeb52" },
+  { name: "Obsidian", shaft: "#364362", band: "#65faff" },
+  { name: "Perak", shaft: "#dae6fb", band: "#2578ff" },
+  { name: "Zamrud", shaft: "#16bf68", band: "#ffda52" },
+];
 export const items = [
   ["🩴", "Sandal jepit", "Yang sebelah masih berenang."],
   ["🥾", "Sepatu bocor", "Pantas berat. Isinya satu danau!"],
@@ -11,6 +19,7 @@ export const items = [
 ];
 export function cast(g) {
   g.item = -1;
+  g.prize = "";
   g.pose = "";
   g.badge = "";
   g.title = "";
@@ -19,10 +28,8 @@ export function cast(g) {
   g.learned = false;
   if (g.play === "ember") g.left--;
   else if (g.play === "santai" && g.eligible) {
-    if (g.cool) g.cool--;
-    else if (Math.random() < 0.1) {
-      g.item = Math.floor(Math.random() * 8);
-      g.cool = 2;
+    if (Math.random() < 0.4) {
+      g.item = Math.floor(Math.random() * items.length);
       if (!g.item)
         g.side =
           g.sandal === "kiri"
@@ -35,9 +42,10 @@ export function cast(g) {
     }
   }
   g.kind =
-    g.duelKind ?? (g.play === "latihan" ? 0 : Math.floor(Math.random() * 3));
-  g.calm = [5, 4, 3][g.kind];
-  g.period = [6, 5.5, 5][g.kind];
+    g.duelKind ??
+    (g.play === "latihan" ? 0 : Math.floor(Math.random() * fish.length));
+  g.calm = [5, 4, 3, 2.5, 4.5, 5.5][g.kind];
+  g.period = [6, 5.5, 5, 3.5, 7, 7][g.kind];
 }
 export function reward(g) {
   if (g.item >= 0) {
@@ -52,6 +60,10 @@ export function reward(g) {
   g.weight = Math.round(300 + Math.random() * 1200);
   if (g.play === "latihan") return;
   g.eligible = true;
+  if (!g.records[g.kind]) {
+    g.rod = g.kind;
+    g.prize = "Joran " + rods[g.kind].name + " terbuka!";
+  }
   g.record = g.records[g.kind] = Math.max(g.weight, g.records[g.kind]);
   g.title =
     g.peak >= 100
@@ -72,6 +84,16 @@ export function reward(g) {
 }
 export function familyAction(g, name, v) {
   const s = g.stage;
+  if (
+    name === "rod" &&
+    s === "result" &&
+    Number.isInteger(v) &&
+    rods[v] &&
+    g.records[v] > 0
+  ) {
+    g.rod = v;
+    return true;
+  }
   if (
     ["setup", "result", "ready", "done"].includes(s) &&
     ["ember", "latihan", "santai"].includes(name)

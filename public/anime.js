@@ -34,53 +34,87 @@ function star(x, y, r) {
   );
   c.restore();
 }
+// Profiles shared by the animated fish and cached underwater silhouettes.
+export const profiles = {
+  3: {
+    body: "M0 -3 Q15 -25 55 -24 Q98 -24 158 -10 L161 10 Q80 19 47 24 Q14 26 0 6Z",
+    tail: "M-5 -9 Q75 -40 62 1 Q58 33 -5 9Z",
+    top: "M42 -19 Q69 -42 151 -13 L141 -4Z",
+    bottom: "M66 11 Q87 36 151 10Z",
+    feelers:
+      "M9 1 Q-22 -15 -39 11 M8 4 Q-25 5 -22 30 M10 6 Q-3 22 26 35 M11 4 Q35 15 55 6",
+  },
+  4: {
+    body: "M0 -3 Q40 -45 90 -30 L160 -9 L160 9 Q86 35 49 33 Q19 30 0 6Z",
+    tail: "M-5 -7 L63 -46 L37 0 L60 42 L-5 7Z",
+    top: "M51 -26 L75 -62 Q78 -36 98 -24Z",
+    bottom: "M60 26 Q100 54 149 10Z",
+    feelers: "M9 4 Q-2 13 -12 14 M10 7 Q10 18 22 20",
+  },
+  5: {
+    body: "M0 -3 Q6 -35 33 -47 Q97 -79 151 -15 L158 13 Q122 59 70 55 Q17 52 0 6Z",
+    tail: "M-8 -12 Q56 -51 53 -4 Q59 40 -7 15Z",
+    top: "M48 -46 Q94 -83 154 -20 L114 -11Z",
+    bottom: "M39 34 Q92 88 154 16Z",
+    feelers: "M42 25 Q56 77 127 67 M46 27 Q89 64 153 57",
+  },
+};
 const palette = [
   ["#105689", "#28baca", "#acfff3", "#ff673c"],
   ["#423b82", "#747ccd", "#d4eaff", "#ff9c43"],
   ["#2b4549", "#66915c", "#e3ed93", "#ad5c30"],
+  ["#182941", "#485570", "#b6d8e4", "#5279a2"],
+  ["#395484", "#95bde0", "#edfcff", "#ed7954"],
+  ["#155c51", "#6ab767", "#fff2b2", "#f0ac3a"],
 ];
 function fish(kind, t, jaw = 0, force = 1) {
   c.save();
   c.lineJoin = "round";
   const [dark, mid, light, fin] = palette[kind];
   const beat = Math.sin(t * 13) * force;
+  const profile = profiles[kind];
   if (kind === 2) c.scale(1.17, 0.69);
   if (kind === 1) c.scale(0.92, 1.09);
   c.save();
   c.translate(145, 0);
   c.rotate(beat * 0.36);
   path(
-    "M-8 -7 Q23 -14 54 -36 Q66 -18 60 0 Q65 15 52 33 Q19 17 -7 9Z",
+    profile?.tail ??
+      "M-8 -7 Q23 -14 54 -36 Q66 -18 60 0 Q65 15 52 33 Q19 17 -7 9Z",
     fin,
     ink,
     3,
   );
-  path(
-    "M0 -6 L54 -35 L30 -11 L56 -18 L24 -3 L55 -4 L20 3 L54 13 L30 10 L51 28 L0 7Z",
-    dark,
-    null,
-  );
+  if (!profile)
+    path(
+      "M0 -6 L54 -35 L30 -11 L56 -18 L24 -3 L55 -4 L20 3 L54 13 L30 10 L51 28 L0 7Z",
+      dark,
+      null,
+    );
   c.restore();
   path(
-    "M37 -27 L43 -53 L51 -46 L60 -63 L67 -53 L78 -66 L86 -55 L97 -62 L102 -52 Q137 -53 158 -15 L119 -9Z",
+    profile?.top ??
+      "M37 -27 L43 -53 L51 -46 L60 -63 L67 -53 L78 -66 L86 -55 L97 -62 L102 -52 Q137 -53 158 -15 L119 -9Z",
     dark,
     ink,
     3,
   );
-  for (let i = 0; i < 7; i++)
-    path(
-      "M" +
-        (48 + i * 13) +
-        " -35 l3 " +
-        (-9 - Math.sin(i * 0.6) * 12) +
-        " l6 17",
-      fin,
-      null,
-    );
-  path("M75 26 Q107 69 153 18 L111 9Z", fin, ink, 3);
+  if (!profile)
+    for (let i = 0; i < 7; i++)
+      path(
+        "M" +
+          (48 + i * 13) +
+          " -35 l3 " +
+          (-9 - Math.sin(i * 0.6) * 12) +
+          " l6 17",
+        fin,
+        null,
+      );
+  path(profile?.bottom ?? "M75 26 Q107 69 153 18 L111 9Z", fin, ink, 3);
   c.save();
   const body = path(
-    "M0 -3 Q25 -39 73 -44 Q110 -49 149 -14 L162 -10 L161 11 Q144 12 122 30 Q50 69 0 6Z",
+    profile?.body ??
+      "M0 -3 Q25 -39 73 -44 Q110 -49 149 -14 L162 -10 L161 11 Q144 12 122 30 Q50 69 0 6Z",
     mid,
     ink,
     4,
@@ -89,22 +123,25 @@ function fish(kind, t, jaw = 0, force = 1) {
   path("M-4 5 Q44 -55 167 -5 V-80 H0Z", dark, null);
   path("M0 2 Q52 35 160 5 L160 60 H0Z", light, null);
   path("M-5 4 Q54 52 157 9 V60 H0Z", "#fff2ca", null);
-  for (let i = 0; i < 6; i++) {
-    const x = 48 + i * 19;
-    path(
-      kind === 2
-        ? "M" + x + " -17 l16 11 -12 12 -13 -9 Z"
-        : "M" + x + " -46 l15 1 -8 50 -3 -17 -4 6Z",
-      dark,
-      null,
-    );
-  }
-  for (let i = 0; i < 12; i++)
-    for (let j = 0; j < 3; j++) {
-      const x = 52 + i * 8,
-        y = -15 + j * 12 + (i % 2) * 5;
-      path("M" + x + " " + y + " q8 4 0 8", null, "#d8fffa88", 1.25);
+  if (kind === 4) path("M18 0 Q78 -14 161 0 Q85 -2 20 9Z", dark, null);
+  if (kind < 3)
+    for (let i = 0; i < 6; i++) {
+      const x = 48 + i * 19;
+      path(
+        kind === 2
+          ? "M" + x + " -17 l16 11 -12 12 -13 -9 Z"
+          : "M" + x + " -46 l15 1 -8 50 -3 -17 -4 6Z",
+        dark,
+        null,
+      );
     }
+  if (kind !== 3 && kind !== 4)
+    for (let i = 0; i < 12; i++)
+      for (let j = 0; j < 3; j++) {
+        const x = 52 + i * 8,
+          y = -15 + j * 12 + (i % 2) * 5;
+        path("M" + x + " " + y + " q8 4 0 8", null, "#d8fffa88", 1.25);
+      }
   path("M21 -20 Q75 -56 126 -26 Q69 -43 21 -20", white, null);
   path("M39 -12 Q62 15 30 24 Q53 10 39 -12", ink, null);
   c.restore();
@@ -114,6 +151,10 @@ function fish(kind, t, jaw = 0, force = 1) {
   path("M0 0 Q27 -15 54 10 Q46 27 25 21Z", fin);
   path("M5 0 L45 10 L16 7 L36 17", null, "#a03334", 1.5);
   c.restore();
+  if (profile) {
+    path(profile.feelers, null, ink, 3);
+    path(profile.feelers, null, kind === 5 ? "#fede63" : "#aacfe2", 1);
+  }
   oval(26, -11, 12, 12, ink);
   oval(26, -11, 10, 10, "#ffca44");
   oval(24, -12, 7.5, 8, ink);

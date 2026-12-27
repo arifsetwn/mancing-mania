@@ -36,9 +36,14 @@ Jika memilih **Pakai gerakan**, pegang HP pada posisi nyaman saat kalibrasi. Mir
 
 ## Tantangan keluarga
 
-- **Tebak Ikan** — Ajak penonton menebak bayangan yang mendekati umpan. Nila, mujair, atau gabus?
+![Enam jenis ikan di Rawa Pening](docs/ikan.png)
+
+- **Koleksi joran** — Tangkapan pertama tiap jenis membuka warna baru untuk sesi itu. Nila memberi joran Toska, mujair Amatis, gabus Surya, lele Obsidian, patin Perak, dan gurame Zamrud. Joran baru langsung dipakai. Di luar duel, pilih kembali warna yang sudah terbuka lewat layar hasil di HP.
+- **Musik sambaran** — Begitu umpan disambar, musik berganti ke irama cepat. Musik kembali tenang setelah tarik-ulur selesai.
+
+- **Tebak Ikan** — Ajak penonton menebak bayangan yang mendekati umpan. Cari kumis panjang lele, ekor bercabang patin, atau sirip panjang gurame.
 - **Satu Keluarga, Satu Ember** — Bergantianlah memakai satu HP. Kumpulkan tiga jenis ikan dalam enam lemparan untuk menantang Raja Rawa.
-- **Berburu sandal** — Di mode Santai, kadang yang tersangkut justru sandal jepit. Temukan pasangan kiri dan kanan dalam satu sesi untuk membuka lencana **Akhirnya Bisa Pulang!**
+- **Berburu sandal** — Setelah tangkapan ikan pertama di luar latihan, setiap lemparan di mode Santai punya peluang 40% mendapat benda kocak, termasuk sandal jepit. Temukan pasangan kiri dan kanan dalam satu sesi untuk membuka lencana **Akhirnya Bisa Pulang!**
 
 Ingin suasana yang lebih tenang? Pilih **Senja** atau **Malam** di layar besar dan nikmati musik serta suara danau. Musik menyala otomatis. Jika peramban menunggu sentuhan, cukup mulai bermain seperti biasa.
 

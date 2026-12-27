@@ -33,11 +33,17 @@ if (duel) {
 }
 function syncDuel() {
   const states = [duel.snapshot(0), duel.snapshot(1)];
+  const chase = states.some((p) => ["bite", "fight"].includes(p.stage));
+  playAudio({ stage: chase ? "fight" : "wait", musicOnly: true });
   duelTV(ui, states);
   show(main, duel.phase === "setup");
   for (const p of states)
     if (duel.online[p.player])
-      send({ ...p, musicOwner: ui.audio.dataset.active === "true" ? -1 : 0 });
+      send({
+        ...p,
+        chase,
+        musicOwner: ui.audio.dataset.active === "true" ? -1 : 0,
+      });
 }
 
 let socket,
@@ -320,17 +326,19 @@ function render(g) {
       "R" + g.round + "/3 · " + g.remaining + " dtk · " + g.scores.join(" – ");
     messages[s] = [
       instruction(g),
-      g.confirmed
-        ? "Menunggu lawan…"
-        : s === "setup"
-          ? "Jaga jarak. Pilih kontrol untuk siap."
-          : s === "paused"
-            ? "Kedua pemain harus siap"
-            : s === "ready"
-              ? "Jarak dikunci 10 m · " + info
-              : s === "done"
-                ? g.scores.join(" – ")
-                : info,
+      s === "result" && g.prize
+        ? g.prize
+        : g.confirmed
+          ? "Menunggu lawan…"
+          : s === "setup"
+            ? "Jaga jarak. Pilih kontrol untuk siap."
+            : s === "paused"
+              ? "Kedua pemain harus siap"
+              : s === "ready"
+                ? "Jarak dikunci 10 m · " + info
+                : s === "done"
+                  ? g.scores.join(" – ")
+                  : info,
     ];
   } else familyUI(g, phone, action, messages);
   show(ui.hud, true);

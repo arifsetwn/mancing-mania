@@ -521,3 +521,12 @@ html {
     font-size: min(2.12vh, 1.8vw);
   }
 }
+#rods {
+  width: 100%;
+  font: inherit;
+  padding: 0.6em;
+  border-radius: 14px;
+  border: 2px solid #007779;
+  color: #073557;
+  background: #e3f9f4;
+}

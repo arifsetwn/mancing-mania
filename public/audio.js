@@ -9,6 +9,7 @@ export function createAudio(button) {
     next = 0,
     enabled = false,
     sharedMusic = false,
+    chase = false,
     muted = false;
   let stage = "",
     danger = false,
@@ -86,6 +87,19 @@ export function createAudio(button) {
       const chord = chords[Math.floor(beat / 8) % 8],
         delay = next - now(),
         pitch = melody[beat % 64];
+      if (chase) {
+        // 128 BPM eighth notes, with a kick on the beat and hi-hat offbeats.
+        const bass = chord[0];
+        if (beat % 2 === 0) note(155, 0.19, 0.24, delay, "sine", 46, music);
+        else air(6600, 3300, 0.11, 0.11, delay, music);
+        if (beat % 4 === 2) air(1900, 650, 0.17, 0.17, delay, music);
+        note(bass * 0.5, 0.32, 0.19, delay, "triangle", bass * 0.5, music);
+        const lead = chord[[0, 1, 2, 1, 0, 2, 1, 2][beat % 8]] * 2;
+        note(lead, 0.28, 0.095, delay, "triangle", lead, music);
+        beat++;
+        next += 60 / 128 / 2;
+        continue;
+      }
       const root = chord[[0, 1, 2, 1, 0, 2, 1, 2][beat % 8]];
       note(root, 1.4, 0.075, delay, "triangle", root, music);
       note(root * 2, 0.55, 0.024, delay, "sine", root * 2, music);
@@ -110,8 +124,8 @@ export function createAudio(button) {
     music.gain.setTargetAtTime(
       muted || sharedMusic
         ? 0
-        : ["fight", "bite", "boss"].includes(stage)
-          ? 0.55
+        : chase
+          ? 0.85
           : stage === "paused"
             ? 0.12
             : 1.05,
@@ -197,6 +211,15 @@ export function createAudio(button) {
   });
   void start();
   return function update(g) {
+    const active = g.chase ?? ["bite", "fight", "boss"].includes(g.stage);
+    if (active !== chase) {
+      chase = active;
+      beat = 0;
+      if (ctx) {
+        next = now() + 0.02;
+        volume();
+      }
+    }
     const remote = g.play === "duel" && g.player !== g.musicOwner;
     if (remote !== sharedMusic) {
       sharedMusic = remote;
@@ -213,7 +236,7 @@ export function createAudio(button) {
       stage = s;
       if (ctx) volume();
     }
-    if (!enabled) return;
+    if (!enabled || g.musicOnly) return;
     if (changed && previous !== "count") {
       switch (s) {
         case "casting":

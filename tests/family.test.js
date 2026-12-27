@@ -57,14 +57,14 @@ test("bucket, duplicate, turns, boss and restart", () => {
   g.act("ember");
   assert.equal(g.left, 6);
 });
-test("sandal cooldown, pair, record and pose", (t) => {
+test("consecutive sandals, pair, record and pose", (t) => {
   t.mock.method(Math, "random", () => 0);
   const g = start();
   bite(g);
   g.finish("caught");
   g.act("pose", "😎");
   g.act("again");
-  for (const item of [0, -1, -1, 0]) {
+  for (const item of [0, 0]) {
     bite(g);
     assert.equal(g.item, item);
     g.act("hook");
@@ -87,8 +87,8 @@ test("sandal cooldown, pair, record and pose", (t) => {
 test("species cycles, records, title priority and pause", (t) => {
   let r = 0;
   t.mock.method(Math, "random", () => r);
-  for (const k of [0, 1, 2]) {
-    r = (k + 0.5) / 3;
+  for (const k of [0, 1, 2, 3, 4, 5]) {
+    r = (k + 0.5) / 6;
     const g = start();
     bite(g);
     g.act("pause");
@@ -96,7 +96,8 @@ test("species cycles, records, title priority and pause", (t) => {
     g.act("resume");
     g.tick(3.01);
     g.act("hook");
-    g.tick(5.02 - k);
+    assert.equal(g.kind, k);
+    g.tick([5, 4, 3, 2.5, 4.5, 5.5][k] + 0.02);
     assert.equal(g.struggle, true);
     g.tension = 100;
     g.limit = 1;
@@ -110,4 +111,44 @@ test("species cycles, records, title priority and pause", (t) => {
     assert.equal(g.title, "Nyaris Putus!");
     assert.ok(g.records[k]);
   }
+});
+test("40% item rolls after first fish in casual mode only", (t) => {
+  let roll = 0;
+  t.mock.method(Math, "random", () => roll);
+  const g = start();
+  bite(g);
+  assert.equal(g.item, -1);
+  g.finish("caught");
+  for (const play of ["santai", "latihan", "ember", "duel"]) {
+    let n = 0;
+    for (let i = 0; i < 100; i++) {
+      g.play = play;
+      g.enter("ready");
+      roll = i / 100;
+      g.act("cast");
+      if (g.item >= 0) n++;
+    }
+    assert.equal(n, play === "santai" ? 40 : 0);
+  }
+});
+test("first species unlocks one rod, locked rods cannot be selected", () => {
+  const g = start();
+  for (const k of [0, 1, 2, 3, 4, 5]) {
+    g.kind = k;
+    g.item = -1;
+    g.finish("caught");
+    assert.equal(g.rod, k);
+    assert.ok(g.prize);
+    g.act("rod", 5);
+    assert.equal(g.rod, k);
+    g.act("again");
+    g.act("cast");
+    g.kind = k;
+    g.item = -1;
+    g.finish("caught");
+    assert.equal(g.prize, "");
+    g.act("rod", 0);
+    assert.equal(g.rod, 0);
+  }
+  assert.equal(new Game().rod, undefined);
 });

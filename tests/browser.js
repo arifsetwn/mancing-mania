@@ -108,6 +108,8 @@ try {
   await stage("Nila");
   await wait(tv, "#call", "Nila");
   await tv.screenshot({ path: "/tmp/mancing-catch.png" });
+  await wait(hp, "#family", "Toska");
+  assert.equal(await hp.inputValue("#rods"), "0");
   console.log("caught OK");
   console.log(await hp.textContent("#stats"), await tv.textContent("#stats"));
   await hp.getByText("Jepret 😎").click();

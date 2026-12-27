@@ -1,4 +1,4 @@
-import { cast, reward, familyAction } from "./family.js";
+import { fish, cast, reward, familyAction } from "./family.js";
 export const waterY = (meters) => 0.78 - 0.017 * meters;
 export class Game {
   constructor() {
@@ -8,7 +8,7 @@ export class Game {
       play: "santai",
       bucket: [],
       album: [],
-      records: [0, 0, 0],
+      records: fish.map(() => 0),
       item: -1,
       kind: 0,
       period: 6,

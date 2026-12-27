@@ -1,3 +1,4 @@
+import { fish } from "./family.js";
 import { Game } from "./game.js";
 export const sides = ["● P1 · Kiri", "▲ P2 · Kanan"];
 export function standings(rows) {
@@ -89,8 +90,8 @@ export class Duel {
           return;
         }
         this.rows = [];
-        this.order = [0, 1, 2];
-        for (let n = 2; n > 0; n--) {
+        this.order = fish.map((_, i) => i);
+        for (let n = this.order.length - 1; n > 0; n--) {
           const k = Math.floor(Math.random() * (n + 1));
           [this.order[n], this.order[k]] = [this.order[k], this.order[n]];
         }

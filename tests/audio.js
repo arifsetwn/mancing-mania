@@ -16,6 +16,12 @@ try {
   for (const p of [page, hp]) {
     p.on("pageerror", (e) => errors.push(e.message));
     await p.addInitScript(() => {
+      const set = AudioParam.prototype.setValueAtTime;
+      window.bass = [];
+      AudioParam.prototype.setValueAtTime = function (v, t) {
+        if (v >= 49 && v < 80) window.bass.push(t);
+        return set.call(this, v, t);
+      };
       const connect = AudioNode.prototype.connect;
       AudioNode.prototype.connect = function (dest, ...args) {
         if (
@@ -85,9 +91,17 @@ try {
   await hp.locator("#call").filter({ hasText: "Angkat" }).waitFor();
   await hp.waitForFunction(() => window.fx() > 0.01, null, { timeout: 900 });
   assert.ok((await level(page)) < 0.001);
+  await hp.waitForFunction(() => window.bass.length >= 2, null, {
+    timeout: 1600,
+  });
   await hp.click("#audio");
   await hp.waitForTimeout(450);
   assert.ok((await level(hp)) < 0.001);
+  assert.ok(
+    await hp.evaluate(
+      () => Math.abs(window.bass[1] - window.bass[0] - 60 / 128 / 2) < 0.01,
+    ),
+  );
   await hp.click("#audio");
   await hp.waitForFunction(() => window.level() > 0.005);
   assert.deepEqual(errors, []);

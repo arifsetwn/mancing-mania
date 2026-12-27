@@ -1,9 +1,9 @@
 import { waterY } from "./game.js";
-import { strike, pull, landed, escapeFish } from "./anime.js";
-import { items } from "./family.js";
+import { profiles, strike, pull, landed, escapeFish } from "./anime.js";
+import { items, rods } from "./family.js";
 const canvas = document.querySelector("canvas"),
   c = canvas.getContext("2d");
-const rods = [0, 1].map(() => ({ pitch: 0, roll: 0, lastFrame: 0 }));
+const rodMotion = [0, 1].map(() => ({ pitch: 0, roll: 0, lastFrame: 0 }));
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 const shadows = [];
 function silhouette(kind) {
@@ -12,7 +12,18 @@ function silhouette(kind) {
     sprite.width = 252;
     sprite.height = 166;
     const pen = sprite.getContext("2d");
-    catchFish(126, 83, 1, 0, kind, pen);
+    const profile = profiles[kind];
+    if (profile) {
+      pen.save();
+      pen.translate(35, 83);
+      pen.scale(0.96, 1);
+      pen.fill(new Path2D(profile.body + profile.top + profile.bottom));
+      pen.lineWidth = 4;
+      pen.stroke(new Path2D(profile.feelers));
+      pen.translate(145, 0);
+      pen.fill(new Path2D(profile.tail));
+      pen.restore();
+    } else catchFish(126, 83, 1, 0, kind, pen);
     pen.globalCompositeOperation = "source-in";
     pen.fillStyle = "#001c28";
     pen.fillRect(0, 0, 252, 166);
@@ -51,7 +62,7 @@ export function draw(g, now, lite = lightweight) {
 }
 function paint(g, now, lite, w, h, index) {
   const t = now / 1000;
-  let { pitch, roll, lastFrame } = rods[index];
+  let { pitch, roll, lastFrame } = rodMotion[index];
   const still =
     motionPreference.matches || localStorage.getItem("still") === "1";
   const factor = 1 - Math.exp(-Math.min(100, now - lastFrame) / 85);
@@ -61,7 +72,7 @@ function paint(g, now, lite, w, h, index) {
   pitch += ((live ? g.lift || 0 : 0) - pitch) * factor;
   roll += ((live ? g.sway || 0 : 0) - roll) * factor;
   if (still) pitch = roll = 0;
-  Object.assign(rods[index], { pitch, roll, lastFrame });
+  Object.assign(rodMotion[index], { pitch, roll, lastFrame });
   const wave = still ? 0 : Math.sin(t * 5);
   function icon(str, x, y, size) {
     c.save();
@@ -215,6 +226,7 @@ function paint(g, now, lite, w, h, index) {
   line(tipX, tipY, x, y, 2, "#ffffffcf");
   let a = w * 0.94,
     b = h * 1.05;
+  const rod = rods[g.rod];
   const segments = lite ? 16 : 32;
   for (let i = 1; i <= segments; i++) {
     const u = i / segments,
@@ -231,7 +243,11 @@ function paint(g, now, lite, w, h, index) {
       X,
       Y,
       width,
-      i % 6 === 0 ? "#ffb531" : i < 6 ? "#965027" : "#144163",
+      i % 6 === 0
+        ? (rod?.band ?? "#ffb531")
+        : i < 6
+          ? "#965027"
+          : (rod?.shaft ?? "#144163"),
     );
     line(a, b - 1, X, Y - 1, width * 0.2, "#ffffff75");
     a = X;

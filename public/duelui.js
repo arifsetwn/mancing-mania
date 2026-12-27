@@ -79,9 +79,8 @@ export function duelTV(ui, states) {
         : p.stage === "ready"
           ? "Jarak 10 m"
           : p.stage === "result"
-            ? p.phase === "between"
-              ? "Ronde selesai"
-              : "Menunggu lawan"
+            ? p.prize ||
+              (p.phase === "between" ? "Ronde selesai" : "Menunggu lawan")
             : "";
     const meter = panel.children[3];
     meter.hidden = p.stage !== "fight";

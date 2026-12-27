@@ -23,7 +23,7 @@ Konsep utama mencakup kontrol gerak, getaran, gulungan sentuh, tegangan senar, v
 | Tahap | Cakupan | Syarat untuk lanjut |
 |---|---|---|
 | Prototipe | Satu adegan Rawa Pening, satu ikan, satu HP dan satu layar besar, seluruh siklus memancing | Pemain bisa memahami sambaran dan mengendalikan tegangan dengan perhatian utama di TV |
-| MVP keluarga | Rawa Pening, tiga jenis ikan, tutorial, mode sentuh penuh, pemulihan koneksi, pergantian giliran, Tebak Ikan, dan gelar tangkapan | Memenuhi kriteria penerimaan dan target uji keluarga pada bagian 9–10 |
+| MVP keluarga | Rawa Pening, enam jenis ikan, tutorial, mode sentuh penuh, pemulihan koneksi, pergantian giliran, Tebak Ikan, dan gelar tangkapan | Memenuhi kriteria penerimaan dan target uji keluarga pada bagian 9–10 |
 | Ekspansi | Empat lokasi tambahan, buku koleksi, ikan legendaris, peningkatan joran, kompetisi | Prioritas ditentukan dari hasil uji dan alasan pemain kembali bermain |
 
 MVP memakai satu HP aktif. Keluarga bermain bergantian dengan menyerahkan HP. Akun, penyimpanan lintas perangkat, transaksi, papan peringkat daring, dan permainan serentak berada di luar MVP.
@@ -117,8 +117,11 @@ Kandidat ikan Rawa Pening berikut digunakan untuk desain permainan. Validasi kes
 | Nila | 5 / 1 detik | Ikan tutorial dengan jeda panjang |
 | Mujair | 4 / 1,5 detik | Melatih pemain membaca peringatan |
 | Gabus | 3 / 2 detik | Menguji kesabaran saat tarikan berlangsung lama |
+| Lele | 2,5 / 1 detik | Tarikan pendek yang sering berulang |
+| Patin | 4,5 / 2,5 detik | Perlawanan panjang setelah jeda |
+| Gurame | 5,5 / 1,5 detik | Memberi waktu panjang untuk menggulung |
 
-Mulai setiap pertarungan dalam kondisi tenang. Setelah tutorial, pilih ketiga jenis dengan peluang sama. Beri tanda melalui gerakan ikan setengah detik sebelum meronta. Catat rekor berat per jenis agar ikan kecil tetap menarik untuk ditangkap.
+Mulai setiap pertarungan dalam kondisi tenang. Setelah tutorial, pilih keenam jenis dengan peluang sama. Beri tanda melalui gerakan ikan setengah detik sebelum meronta. Catat rekor berat per jenis agar ikan kecil tetap menarik untuk ditangkap.
 
 ### 6.1. Keseruan bersama keluarga
 
@@ -126,7 +129,7 @@ Dua fitur pertama masuk usulan MVP. Keduanya memanfaatkan waktu tunggu dan layar
 
 #### Tebak Ikan — penonton ikut main
 
-Saat pelampung stabil, bayangan ikan melintas di bawah air. TV menampilkan tiga ilustrasi kecil berlabel **Nila**, **Mujair**, dan **Gabus**. Siapa pun boleh meneriakkan tebakannya. Bentuk bayangan mengikuti ikan yang sudah dipilih untuk lemparan itu. Sesekali hanya ekornya yang terlihat.
+Saat pelampung stabil, bayangan ikan melintas di bawah air. TV menampilkan nama nila, mujair, gabus, lele, patin, dan gurame. Siapa pun boleh meneriakkan tebakannya. Bentuk bayangan mengikuti ikan yang sudah dipilih untuk lemparan itu. Sesekali hanya ekornya yang terlihat.
 
 - Hilangkan pilihan begitu ikan menyambar agar aba-aba **Angkat!** mudah dibaca.
 - Saat berhasil, tampilkan bayangan yang berubah menjadi ilustrasi ikan di layar hasil. Jika ikan lepas, perlihatkan sekilas ikan yang kabur di samping saran untuk mencoba lagi.
@@ -164,13 +167,13 @@ Pelampung tenggelam. Joran melengkung dalam, musik makin tegang, lalu muncul …
 
 **Aturan kemunculan yang diusulkan**
 
-- Setelah pemain menangkap ikan pertama di luar tutorial, setiap lemparan santai punya peluang 10% mendapat benda. Setelah mendapat benda, dua lemparan berikutnya pasti berisi ikan. Nonaktifkan kejutan ini selama tutorial dan kompetisi.
+- Setelah pemain menangkap ikan pertama di luar tutorial, setiap lemparan santai punya peluang 40% mendapat benda. Benda dapat muncul berturut-turut. Nonaktifkan kejutan ini selama tutorial dan kompetisi.
 - Tentukan isi kail saat melempar. Untuk benda, tampilkan bayangan samar bertanda **?** sebagai pengganti tiga pilihan Tebak Ikan. Biarkan keluarga menebak bebas sampai benda terangkat.
 - Gunakan aba-aba angkat yang sama seperti saat ikan menyambar. Begitu terkait, TV menampilkan **Gulung**. Benda terasa berat tetapi tidak meronta. Tiga putaran atau tiga detik menahan tombol cukup untuk mengangkatnya tanpa risiko senar putus.
 - Berikan satu lemparan pengganti jika benda terangkat. Benda tidak mendapat gelar ikan dan tidak masuk rekor berat atau target ember. Tampilkan tombol lanjut sejak awal lelucon agar pemain bisa melewatinya.
 - Simpan sandal kiri dan kanan selama sesi, termasuk saat berganti pemain. Jika baru satu sisi ditemukan, sandal berikutnya pasti pasangannya. Saat lengkap, kedua sandal berjalan sendiri melintasi TV dan keluarga mendapat lencana **Akhirnya Bisa Pulang!** satu kali per sesi.
 
-**Uji fitur.** Paksa kemunculan sandal kiri, ganti pemain, lalu munculkan sandal berikutnya setelah dua lemparan ikan. Pastikan sandal kanan muncul, lencana terbuka sekali, rekor ikan tetap sama, dan koleksi kembali kosong saat sesi berakhir.
+**Uji fitur.** Paksa kemunculan sandal kiri, ganti pemain, lalu munculkan sandal berikutnya pada lemparan selanjutnya. Pastikan sandal kanan muncul, lencana terbuka sekali, rekor ikan tetap sama, dan koleksi kembali kosong saat sesi berakhir.
 
 ### 6.3. Ide lain untuk diuji setelah MVP
 
